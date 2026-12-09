@@ -26,7 +26,7 @@ jobs:
       - name: Set up MSYS2 MinGW-w64 x64
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
             git
@@ -36,15 +36,15 @@ jobs:
             pkgconf
             dos2unix
             nsis
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-5compat
-            mingw-w64-x86_64-qt6-tools
-            mingw-w64-x86_64-qt6-websockets
-            mingw-w64-x86_64-qt6-httpserver
-            mingw-w64-x86_64-qca-qt6
-            mingw-w64-x86_64-openssl
-            mingw-w64-x86_64-libvncserver
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-5compat
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-websockets
+            mingw-w64-ucrt-x86_64-qt6-httpserver
+            mingw-w64-ucrt-x86_64-qca-qt6
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-libvncserver\n            mingw-w64-ucrt-x86_64-openldap
 
       - name: Verify Windows x64 toolchain and dependencies
         run: |
@@ -52,12 +52,12 @@ jobs:
           gcc --version
           cmake --version
           ninja --version
-          test -x /mingw64/bin/qt-cmake
-          test -f /mingw64/lib/cmake/Qca-qt6/Qca-qt6Config.cmake || find /mingw64 -iname '*qca*config.cmake' -print
+          test -x /ucrt64/bin/qt-cmake
+          test -f /ucrt64/lib/cmake/Qca-qt6/Qca-qt6Config.cmake || find /ucrt64 -iname '*qca*config.cmake' -print
 
       - name: Build Windows x64
         env:
-          MINGW_PREFIX: /mingw64
+          MINGW_PREFIX: /ucrt64
           MINGW_TARGET: x86_64-w64-mingw32
         run: .ci/windows/build.sh x86_64
 
