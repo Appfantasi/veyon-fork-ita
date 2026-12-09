@@ -90,5 +90,6 @@ private:
 	VeyonMaster& m_master;
 
 	QButtonGroup* m_modeGroup;
+	bool m_globalCapturePaused{false};
 
 } ;
