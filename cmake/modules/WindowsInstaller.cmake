@@ -49,7 +49,7 @@ add_custom_target(windows-binaries
 	COMMAND cp ${DLL_SSP_PATH} ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR}/${DLL_GCC} ${WINDOWS_INSTALL_FILES}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/crypto
-	COMMAND cp ${DLLDIR_LIB}/qca-qt6/crypto/libqca-ossl.dll ${WINDOWS_INSTALL_FILES}/crypto
+	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/crypto/libqca-ossl.dll ${WINDOWS_INSTALL_FILES}/crypto
 	COMMAND cp ${DLLDIR}/Qt6Core.dll
 				${DLLDIR}/Qt6Core5Compat.dll
 				${DLLDIR}/Qt6Gui.dll
@@ -60,13 +60,13 @@ add_custom_target(windows-binaries
 				${DLLDIR}/Qt6WebSockets.dll
 			${WINDOWS_INSTALL_FILES}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/imageformats
-	COMMAND cp ${MINGW_PREFIX}/plugins/imageformats/qjpeg.dll ${WINDOWS_INSTALL_FILES}/imageformats
+	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/imageformats/qjpeg.dll ${WINDOWS_INSTALL_FILES}/imageformats
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/platforms
-	COMMAND cp ${MINGW_PREFIX}/plugins/platforms/qwindows.dll ${WINDOWS_INSTALL_FILES}/platforms
+	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/platforms/qwindows.dll ${WINDOWS_INSTALL_FILES}/platforms
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/styles
-	COMMAND cp ${MINGW_PREFIX}/plugins/styles/*.dll ${WINDOWS_INSTALL_FILES}/styles
+	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/styles/*.dll ${WINDOWS_INSTALL_FILES}/styles
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/tls
-	COMMAND cp ${MINGW_PREFIX}/plugins/tls/qopensslbackend.dll ${WINDOWS_INSTALL_FILES}/tls
+	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/tls/qopensslbackend.dll ${WINDOWS_INSTALL_FILES}/tls
 	COMMAND ${MINGW_TOOL_PREFIX}strip ${WINDOWS_INSTALL_FILES}/*.dll ${WINDOWS_INSTALL_FILES}/*.exe ${WINDOWS_INSTALL_FILES}/plugins/*.dll ${WINDOWS_INSTALL_FILES}/platforms/*.dll ${WINDOWS_INSTALL_FILES}/styles/*.dll ${WINDOWS_INSTALL_FILES}/crypto/*.dll
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}/LICENSE.TXT
