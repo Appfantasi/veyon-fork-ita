@@ -354,6 +354,26 @@ void ComputerControlInterface::setUpdateMode( UpdateMode updateMode )
 
 
 
+void ComputerControlInterface::setFramebufferUpdatesPaused(bool paused)
+{
+	m_framebufferUpdatesPaused = paused;
+
+	if (vncConnection())
+	{
+		vncConnection()->setSkipFramebufferUpdates(
+			m_updateMode == UpdateMode::FeatureControlOnly ||
+			(m_framebufferUpdatesPaused && m_updateMode != UpdateMode::Live));
+	}
+}
+
+
+void ComputerControlInterface::setMonitoringUpdateInterval(int interval)
+{
+	m_monitoringUpdateInterval = qMax(0, interval);
+	setMinimumFramebufferUpdateInterval();
+}
+
+
 void ComputerControlInterface::setProperty(QUuid propertyId, const QVariant& data)
 {
 	if (propertyId.isNull() == false)
@@ -408,7 +428,7 @@ void ComputerControlInterface::setMinimumFramebufferUpdateInterval()
 
 	case UpdateMode::Basic:
 	case UpdateMode::Monitoring:
-		updateInterval = VeyonCore::config().computerMonitoringUpdateInterval();
+		updateInterval = m_monitoringUpdateInterval;
 		break;
 
 	case UpdateMode::Live:
@@ -424,6 +444,9 @@ void ComputerControlInterface::setMinimumFramebufferUpdateInterval()
 
 	if (vncConnection())
 	{
+		vncConnection()->setSkipFramebufferUpdates(
+			m_updateMode == UpdateMode::FeatureControlOnly ||
+			(m_framebufferUpdatesPaused && m_updateMode != UpdateMode::Live));
 		vncConnection()->setFramebufferUpdateInterval(updateInterval);
 	}
 
