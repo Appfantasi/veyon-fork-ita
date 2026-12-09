@@ -6,10 +6,6 @@ execute_process(
   COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++-6.dll
   OUTPUT_VARIABLE DLL_STDCXX_PATH
   OUTPUT_STRIP_TRAILING_WHITESPACE)
-execute_process(
-  COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libssp-0.dll
-  OUTPUT_VARIABLE DLL_SSP_PATH
-  OUTPUT_STRIP_TRAILING_WHITESPACE)
 
 if(VEYON_BUILD_WIN64)
 	set(DLL_GCC "libgcc_s_seh-1.dll")
@@ -46,7 +42,6 @@ add_custom_target(windows-binaries
 	COMMAND cp ${DLLDIR}/zlib1.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR}/libwinpthread-1.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLL_STDCXX_PATH} ${WINDOWS_INSTALL_FILES}
-	COMMAND cp ${DLL_SSP_PATH} ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR}/${DLL_GCC} ${WINDOWS_INSTALL_FILES}
 	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/crypto
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/crypto/libqca-ossl.dll ${WINDOWS_INSTALL_FILES}/crypto
