@@ -23,7 +23,7 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up MSYS2 MinGW-w64 x64
+      - name: Set up MSYS2 UCRT64 x64
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -54,6 +54,17 @@ jobs:
           ninja --version
           test -x /ucrt64/bin/qt-cmake
           test -f /ucrt64/lib/cmake/Qca-qt6/Qca-qt6Config.cmake || find /ucrt64 -iname '*qca*config.cmake' -print
+
+      - name: Build Interception API import library
+        run: |
+          git clone https://github.com/oblitum/Interception.git "$RUNNER_TEMP/Interception"
+          git -C "$RUNNER_TEMP/Interception" checkout 39eecbbc46a52e0402f783b872ef62b0254a896a
+          cd "$RUNNER_TEMP/Interception/library"
+          gcc -shared -DINTERCEPTION_EXPORT interception.c \
+            -o /ucrt64/bin/interception.dll \
+            -Wl,--out-implib,/ucrt64/lib/libinterception.dll.a
+          test -f /ucrt64/bin/interception.dll
+          test -f /ucrt64/lib/libinterception.dll.a
 
       - name: Build Windows x64
         env:
