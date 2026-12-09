@@ -7,6 +7,10 @@ on:
     branches:
       - '**'
 
+concurrency:
+  group: veyon-plus-windows-x64-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows-x86_64:
     name: Build veyon_plus for Windows x64
