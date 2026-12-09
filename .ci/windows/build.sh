@@ -1,27 +1,42 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
-BASEDIR=$(pwd)
-BUILDDIR=/tmp/build-$1
+BASEDIR="$(pwd)"
+BUILDDIR="/tmp/build-$1"
 
-$BASEDIR/.ci/common/strip-ultravnc-sources.sh
-
-rm -rf $BUILDDIR
-mkdir $BUILDDIR
-cd $BUILDDIR
-
-PREFIX=/usr/$1-w64-mingw32
-$PREFIX/bin/qt-cmake $BASEDIR \
-	-G Ninja \
-	-DQT_TRANSLATIONS_DIR=$PREFIX/translations \
-	$CMAKE_FLAGS
-
-if [ -z "$2" ] ; then
-	ninja windows-binaries
-else
-	ninja ${@:2}
+if [[ "$1" != "x86_64" ]]; then
+  echo "Only Windows x64 builds are supported by this workflow." >&2
+  exit 2
 fi
 
-mv veyon-*win* $BASEDIR
+PREFIX="${MINGW_PREFIX:-/mingw64}"
+TARGET="${MINGW_TARGET:-x86_64-w64-mingw32}"
 
+"$BASEDIR/.ci/common/strip-ultravnc-sources.sh"
+
+rm -rf "$BUILDDIR"
+mkdir -p "$BUILDDIR"
+cd "$BUILDDIR"
+
+export MINGW_PREFIX="$PREFIX"
+export MINGW_TARGET="$TARGET"
+export MINGW_TOOL_PREFIX="$PREFIX/bin/$TARGET-"
+
+"$PREFIX/bin/qt-cmake" "$BASEDIR" \
+  -G Ninja \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_PREFIX_PATH="$PREFIX" \
+  -DMINGW_PREFIX="$PREFIX" \
+  -DMINGW_TARGET="$TARGET" \
+  -DMINGW_TOOL_PREFIX="$MINGW_TOOL_PREFIX" \
+  -DQT_TRANSLATIONS_DIR="$PREFIX/translations" \
+  ${CMAKE_FLAGS:-}
+
+if [[ -z "${2:-}" ]]; then
+  ninja windows-binaries
+else
+  ninja "${@:2}"
+fi
+
+mv veyon-*win* "$BASEDIR"/
