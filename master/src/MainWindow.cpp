@@ -23,6 +23,9 @@
  */
 
 #include <QCloseEvent>
+#include <QAbstractItemModel>
+#include <QComboBox>
+#include <QLabel>
 #include <QFileDialog>
 #include <QJsonDocument>
 #include <QKeyEvent>
@@ -327,22 +330,27 @@ MainWindow::MainWindow( VeyonMaster &masterCore, QWidget* parent ) :
 	refreshCombo->setCurrentIndex(refreshCombo->findData(5));
 	ui->toolBar->addWidget(refreshCombo);
 	connect(refreshCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this, refreshCombo](int index) {
-		const int interval = refreshCombo->itemData(index).toInt() * 1000;
+		m_monitoringUpdateInterval = refreshCombo->itemData(index).toInt() * 1000;
 		for (const auto& computer : m_master.allComputerControlInterfaces())
 		{
-			computer->setMonitoringUpdateInterval(interval);
+			computer->setMonitoringUpdateInterval(m_monitoringUpdateInterval);
 		}
 	});
 
 	// Keep newly added student PCs paused while the global pause is active.
 	connect(&m_master.computerControlListModel(), &QAbstractItemModel::rowsInserted, this,
 			[this](const QModelIndex&, int first, int last) {
-				if (m_globalCapturePaused)
+				for (int row = first; row <= last; ++row)
 				{
-					for (int row = first; row <= last; ++row)
+					const auto index = m_master.computerControlListModel().index(row, 0);
+					const auto computer = m_master.computerControlListModel().computerControlInterface(index);
+					if (computer)
 					{
-						m_master.computerControlListModel().computerControlInterface(
-							m_master.computerControlListModel().index(row, 0))->setFramebufferUpdatesPaused(true);
+						computer->setMonitoringUpdateInterval(m_monitoringUpdateInterval);
+						if (m_globalCapturePaused)
+						{
+							computer->setFramebufferUpdatesPaused(true);
+						}
 					}
 				}
 			});
