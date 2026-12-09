@@ -9,7 +9,7 @@ function(add_windows_resources TARGET)
 		"${args_multi}")
 
 	if (NOT arg_NAME)
-		message(FATAL_ERROR "No NAME given for target ${TARGET}")
+		set(arg_NAME "${TARGET}")
 	endif()
 
 	if (NOT arg_DESCRIPTION)
