@@ -12,6 +12,8 @@ fi
 
 PREFIX="${MINGW_PREFIX:-/ucrt64}"
 TARGET="${MINGW_TARGET:-x86_64-w64-mingw32}"
+WIN_PREFIX="$(cygpath -m "$PREFIX")"
+WIN_TOOL_PREFIX="$WIN_PREFIX/bin/$TARGET-"
 
 "$BASEDIR/.ci/common/strip-ultravnc-sources.sh"
 
