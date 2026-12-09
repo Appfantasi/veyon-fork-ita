@@ -13,7 +13,7 @@ fi
 PREFIX="${MINGW_PREFIX:-/ucrt64}"
 TARGET="${MINGW_TARGET:-x86_64-w64-mingw32}"
 WIN_PREFIX="$(cygpath -m "$PREFIX")"
-WIN_TOOL_PREFIX="$WIN_PREFIX/bin/$TARGET-"
+TOOL_PREFIX="$PREFIX/bin/$TARGET-"
 
 "$BASEDIR/.ci/common/strip-ultravnc-sources.sh"
 
@@ -23,7 +23,7 @@ cd "$BUILDDIR"
 
 export MINGW_PREFIX="$PREFIX"
 export MINGW_TARGET="$TARGET"
-export MINGW_TOOL_PREFIX="$PREFIX/bin/$TARGET-"
+export MINGW_TOOL_PREFIX="$TOOL_PREFIX"
 
 cmake "$BASEDIR" \
   -G Ninja \
@@ -32,7 +32,7 @@ cmake "$BASEDIR" \
   -DCMAKE_PREFIX_PATH="$WIN_PREFIX" \
   -DMINGW_PREFIX="$WIN_PREFIX" \
   -DMINGW_TARGET="$TARGET" \
-  -DMINGW_TOOL_PREFIX="$WIN_TOOL_PREFIX" \
+  -DMINGW_TOOL_PREFIX="$TOOL_PREFIX" \
   -DQT_TRANSLATIONS_DIR="$WIN_PREFIX/share/qt6/translations" \
   ${CMAKE_FLAGS:-}
 
