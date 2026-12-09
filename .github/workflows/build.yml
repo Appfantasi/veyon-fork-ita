@@ -10,15 +10,56 @@ on:
 jobs:
   build-windows-x86_64:
     name: Build veyon_plus for Windows x64
-    runs-on: ubuntu-latest
-    container: veyon/ci-mingw-w64:main
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
     steps:
+      - name: Configure Git line endings
+        run: git config --global core.autocrlf input
+
       - uses: actions/checkout@v6
         with:
           submodules: recursive
-      - run: git config --global --add safe.directory $GITHUB_WORKSPACE
+
+      - name: Set up MSYS2 MinGW-w64 x64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            make
+            cmake
+            ninja
+            pkgconf
+            dos2unix
+            nsis
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-qt6-5compat
+            mingw-w64-x86_64-qt6-tools
+            mingw-w64-x86_64-qt6-websockets
+            mingw-w64-x86_64-qt6-httpserver
+            mingw-w64-x86_64-qca-qt6
+            mingw-w64-x86_64-openssl
+            mingw-w64-x86_64-libvncserver
+
+      - name: Verify Windows x64 toolchain and dependencies
+        run: |
+          uname -a
+          gcc --version
+          cmake --version
+          ninja --version
+          test -x /mingw64/bin/qt-cmake
+          test -f /mingw64/lib/cmake/Qca-qt6/Qca-qt6Config.cmake || find /mingw64 -iname '*qca*config.cmake' -print
+
       - name: Build Windows x64
+        env:
+          MINGW_PREFIX: /mingw64
+          MINGW_TARGET: x86_64-w64-mingw32
         run: .ci/windows/build.sh x86_64
+
       - name: Upload Windows x64 build
         uses: actions/upload-artifact@v4
         with:
