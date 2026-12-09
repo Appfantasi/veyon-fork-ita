@@ -54,7 +54,11 @@ jobs:
           cmake --version
           ninja --version
           test -x /ucrt64/bin/qt-cmake
-          test -f /ucrt64/lib/cmake/Qca-qt6/Qca-qt6Config.cmake || find /ucrt64 -iname '*qca*config.cmake' -print
+          test -f /ucrt64/lib/cmake/Qca-qt6/Qca-qt6Config.cmake
+          test -f /ucrt64/bin/libjpeg-8.dll
+          test -f /ucrt64/bin/libpng16-16.dll
+          test -f /ucrt64/bin/libvncclient.dll
+          test -f /ucrt64/bin/libvncserver.dll
 
       - name: Build Interception API import library
         run: |
