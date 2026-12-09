@@ -44,7 +44,8 @@ jobs:
             mingw-w64-ucrt-x86_64-qt6-httpserver
             mingw-w64-ucrt-x86_64-qca-qt6
             mingw-w64-ucrt-x86_64-openssl
-            mingw-w64-ucrt-x86_64-libvncserver\n            mingw-w64-ucrt-x86_64-openldap
+            mingw-w64-ucrt-x86_64-libvncserver
+            mingw-w64-ucrt-x86_64-openldap
 
       - name: Verify Windows x64 toolchain and dependencies
         run: |
