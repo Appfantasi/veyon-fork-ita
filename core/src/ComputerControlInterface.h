@@ -169,6 +169,9 @@ public:
 	bool isMessageQueueEmpty();
 
 	void setUpdateMode( UpdateMode updateMode );
+	void setFramebufferUpdatesPaused(bool paused);
+	bool framebufferUpdatesPaused() const { return m_framebufferUpdatesPaused; }
+	void setMonitoringUpdateInterval(int interval);
 	UpdateMode updateMode() const
 	{
 		return m_updateMode;
@@ -216,6 +219,8 @@ private:
 	const int m_port;
 
 	UpdateMode m_updateMode{UpdateMode::Disabled};
+	bool m_framebufferUpdatesPaused{false};
+	int m_monitoringUpdateInterval{5000};
 	Computer::NameSource m_computerNameSource{Computer::NameSource::Default};
 
 	State m_state{State::Disconnected};
