@@ -15,9 +15,9 @@ TARGET="${MINGW_TARGET:-x86_64-w64-mingw32}"
 WIN_PREFIX="$(cygpath -m "$PREFIX")"
 WIN_BASEDIR="$(cygpath -m "$BASEDIR")"
 WIN_BUILDDIR="$(cygpath -m "$BUILDDIR")"
-TOOL_PREFIX="$PREFIX/bin/$TARGET-"
-COMPILER_C="$(command -v gcc)"
-COMPILER_CXX="$(command -v g++)"
+WIN_TOOL_PREFIX="$(cygpath -m "$PREFIX/bin")/$TARGET-"
+COMPILER_C="$(cygpath -m "$(command -v gcc)")"
+COMPILER_CXX="$(cygpath -m "$(command -v g++)")"
 
 "$BASEDIR/.ci/common/strip-ultravnc-sources.sh"
 
@@ -27,7 +27,7 @@ cd "$BUILDDIR"
 
 export MINGW_PREFIX="$PREFIX"
 export MINGW_TARGET="$TARGET"
-export MINGW_TOOL_PREFIX="$TOOL_PREFIX"
+export MINGW_TOOL_PREFIX="$PREFIX/bin/$TARGET-"
 export CC="$COMPILER_C"
 export CXX="$COMPILER_CXX"
 
@@ -41,7 +41,7 @@ MSYS2_ARG_CONV_EXCL="*" cmake -S "$WIN_BASEDIR" -B "$WIN_BUILDDIR" \
   -DCMAKE_PREFIX_PATH="$WIN_PREFIX" \
   -DMINGW_PREFIX="$WIN_PREFIX" \
   -DMINGW_TARGET="$TARGET" \
-  -DMINGW_TOOL_PREFIX="$TOOL_PREFIX" \
+  -DMINGW_TOOL_PREFIX="$WIN_TOOL_PREFIX" \
   -DQT_TRANSLATIONS_DIR="$WIN_PREFIX/share/qt6/translations" \
   ${CMAKE_FLAGS:-}
 
