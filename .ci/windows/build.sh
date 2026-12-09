@@ -26,6 +26,7 @@ export MINGW_TOOL_PREFIX="$PREFIX/bin/$TARGET-"
 "$PREFIX/bin/qt-cmake" "$BASEDIR" \
   -G Ninja \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
   -DCMAKE_PREFIX_PATH="$PREFIX" \
   -DMINGW_PREFIX="$PREFIX" \
   -DMINGW_TARGET="$TARGET" \
@@ -34,7 +35,7 @@ export MINGW_TOOL_PREFIX="$PREFIX/bin/$TARGET-"
   ${CMAKE_FLAGS:-}
 
 if [[ -z "${2:-}" ]]; then
-  ninja windows-binaries
+  ninja create-windows-installer
 else
   ninja "${@:2}"
 fi
