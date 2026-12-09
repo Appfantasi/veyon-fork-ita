@@ -35,7 +35,7 @@ jobs:
             ninja
             pkgconf
             dos2unix
-            nsis
+            mingw-w64-ucrt-x86_64-nsis
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-qt6-base
             mingw-w64-ucrt-x86_64-qt6-5compat
