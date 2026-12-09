@@ -23,7 +23,7 @@ export MINGW_PREFIX="$PREFIX"
 export MINGW_TARGET="$TARGET"
 export MINGW_TOOL_PREFIX="$PREFIX/bin/$TARGET-"
 
-"$PREFIX/bin/qt-cmake" "$BASEDIR" \
+cmake "$BASEDIR" \
   -G Ninja \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
