@@ -91,5 +91,6 @@ private:
 
 	QButtonGroup* m_modeGroup;
 	bool m_globalCapturePaused{false};
+	int m_monitoringUpdateInterval{5000};
 
 } ;
