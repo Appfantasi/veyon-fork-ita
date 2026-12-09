@@ -271,6 +271,82 @@ MainWindow::MainWindow( VeyonMaster &masterCore, QWidget* parent ) :
 
 	addToolBar( Qt::TopToolBarArea, ui->toolBar );
 
+	// veyon_plus: screen capture controls and configurable refresh interval.
+	auto captureButton = new QToolButton(this);
+	captureButton->setText(tr("Cattura schermi"));
+	captureButton->setToolTip(tr("Sospendi o riprendi gli aggiornamenti degli schermi"));
+	captureButton->setPopupMode(QToolButton::InstantPopup);
+	auto captureMenu = new QMenu(captureButton);
+	auto suspendAllAction = captureMenu->addAction(tr("Sospendi cattura su tutti i PC"));
+	auto resumeAllAction = captureMenu->addAction(tr("Riprendi cattura su tutti i PC"));
+	captureMenu->addSeparator();
+	auto suspendSelectedAction = captureMenu->addAction(tr("Sospendi cattura sui PC selezionati"));
+	auto resumeSelectedAction = captureMenu->addAction(tr("Riprendi cattura sui PC selezionati"));
+	captureButton->setMenu(captureMenu);
+	ui->toolBar->addWidget(captureButton);
+
+	connect(suspendAllAction, &QAction::triggered, this, [this]() {
+		m_globalCapturePaused = true;
+		for (const auto& computer : m_master.allComputerControlInterfaces())
+		{
+			computer->setFramebufferUpdatesPaused(true);
+		}
+	});
+	connect(resumeAllAction, &QAction::triggered, this, [this]() {
+		m_globalCapturePaused = false;
+		for (const auto& computer : m_master.allComputerControlInterfaces())
+		{
+			computer->setFramebufferUpdatesPaused(false);
+		}
+	});
+	connect(suspendSelectedAction, &QAction::triggered, this, [this]() {
+		for (const auto& computer : selectedComputerControlInterfaces())
+		{
+			computer->setFramebufferUpdatesPaused(true);
+		}
+	});
+	connect(resumeSelectedAction, &QAction::triggered, this, [this]() {
+		for (const auto& computer : selectedComputerControlInterfaces())
+		{
+			computer->setFramebufferUpdatesPaused(false);
+		}
+	});
+	connect(captureMenu, &QMenu::aboutToShow, this, [this, suspendSelectedAction, resumeSelectedAction]() {
+		const bool hasSelection = !selectedComputerControlInterfaces().isEmpty();
+		suspendSelectedAction->setEnabled(hasSelection);
+		resumeSelectedAction->setEnabled(hasSelection);
+	});
+
+	auto refreshLabel = new QLabel(tr("Refresh:"), this);
+	ui->toolBar->addWidget(refreshLabel);
+	auto refreshCombo = new QComboBox(this);
+	for (const int seconds : {2, 5, 10, 20, 30})
+	{
+		refreshCombo->addItem(tr("%1 s").arg(seconds), seconds);
+	}
+	refreshCombo->setCurrentIndex(refreshCombo->findData(5));
+	ui->toolBar->addWidget(refreshCombo);
+	connect(refreshCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, [this, refreshCombo](int index) {
+		const int interval = refreshCombo->itemData(index).toInt() * 1000;
+		for (const auto& computer : m_master.allComputerControlInterfaces())
+		{
+			computer->setMonitoringUpdateInterval(interval);
+		}
+	});
+
+	// Keep newly added student PCs paused while the global pause is active.
+	connect(&m_master.computerControlListModel(), &QAbstractItemModel::rowsInserted, this,
+			[this](const QModelIndex&, int first, int last) {
+				if (m_globalCapturePaused)
+				{
+					for (int row = first; row <= last; ++row)
+					{
+						m_master.computerControlListModel().computerControlInterface(
+							m_master.computerControlListModel().index(row, 0))->setFramebufferUpdatesPaused(true);
+					}
+				}
+			});
+
 	addFeaturesToToolBar();
 	reloadSubFeatures();
 
