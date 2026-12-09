@@ -14,6 +14,8 @@ PREFIX="${MINGW_PREFIX:-/ucrt64}"
 TARGET="${MINGW_TARGET:-x86_64-w64-mingw32}"
 WIN_PREFIX="$(cygpath -m "$PREFIX")"
 TOOL_PREFIX="$PREFIX/bin/$TARGET-"
+COMPILER_C="$(command -v gcc)"
+COMPILER_CXX="$(command -v g++)"
 
 "$BASEDIR/.ci/common/strip-ultravnc-sources.sh"
 
@@ -24,15 +26,15 @@ cd "$BUILDDIR"
 export MINGW_PREFIX="$PREFIX"
 export MINGW_TARGET="$TARGET"
 export MINGW_TOOL_PREFIX="$TOOL_PREFIX"
-export CC="gcc.exe"
-export CXX="g++.exe"
+export CC="$COMPILER_C"
+export CXX="$COMPILER_CXX"
 
-cmake "$BASEDIR" \
+MSYS2_ARG_CONV_EXCL="-DCMAKE_C_COMPILER=;-DCMAKE_CXX_COMPILER=" cmake "$BASEDIR" \
   -G Ninja \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
-  -DCMAKE_C_COMPILER=gcc.exe \
-  -DCMAKE_CXX_COMPILER=g++.exe \
+  -DCMAKE_C_COMPILER="$COMPILER_C" \
+  -DCMAKE_CXX_COMPILER="$COMPILER_CXX" \
   -DCMAKE_PREFIX_PATH="$WIN_PREFIX" \
   -DMINGW_PREFIX="$WIN_PREFIX" \
   -DMINGW_TARGET="$TARGET" \
