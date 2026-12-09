@@ -1,5 +1,26 @@
 include(WindowsBuildHelpers)
 
+# MSYS2's QCA package may export a native Windows drive path from its
+# imported target. The MSYS2 CMake host treats D:/... as a relative path
+# during generation, so normalize that include directory back to the
+# active MSYS2 prefix before linking it into veyon-core.
+set(_qca_target "qca-qt${QT_MAJOR_VERSION}")
+if(WIN32 AND MINGW_PREFIX MATCHES "^/" AND TARGET ${_qca_target})
+	get_target_property(_qca_include_dirs ${_qca_target} INTERFACE_INCLUDE_DIRECTORIES)
+	if(_qca_include_dirs)
+		set(_qca_fixed_include_dirs)
+		foreach(_qca_include_dir IN LISTS _qca_include_dirs)
+			if(_qca_include_dir MATCHES "^[A-Za-z]:/.*ucrt64/")
+				string(REGEX REPLACE "^[A-Za-z]:/.*ucrt64/" "" _qca_relative_include "${_qca_include_dir}")
+				list(APPEND _qca_fixed_include_dirs "${MINGW_PREFIX}/${_qca_relative_include}")
+			else()
+				list(APPEND _qca_fixed_include_dirs "${_qca_include_dir}")
+			endif()
+		endforeach()
+		set_property(TARGET ${_qca_target} PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_qca_fixed_include_dirs}")
+	endif()
+endif()
+
 file(GLOB veyoncore_SOURCES
 	${CMAKE_CURRENT_SOURCE_DIR}/src/*.h
 	${CMAKE_CURRENT_SOURCE_DIR}/src/*.c
