@@ -31,7 +31,7 @@ cmake "$BASEDIR" \
   -DMINGW_PREFIX="$PREFIX" \
   -DMINGW_TARGET="$TARGET" \
   -DMINGW_TOOL_PREFIX="$MINGW_TOOL_PREFIX" \
-  -DQT_TRANSLATIONS_DIR="$PREFIX/translations" \
+  -DQT_TRANSLATIONS_DIR="$PREFIX/share/qt6/translations" \
   ${CMAKE_FLAGS:-}
 
 if [[ -z "${2:-}" ]]; then
