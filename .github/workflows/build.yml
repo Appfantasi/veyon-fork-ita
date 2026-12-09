@@ -8,27 +8,8 @@ on:
       - '**'
 
 jobs:
-  build-linux:
-    strategy:
-      matrix:
-        dist:
-          - debian.11
-          - fedora.44
-    runs-on: ubuntu-latest
-    container: veyon/ci.linux.${{matrix.dist}}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-      - run: git config --global --add safe.directory $GITHUB_WORKSPACE
-      - run: .ci/linux.${{matrix.dist}}/script.sh $GITHUB_WORKSPACE /tmp
-
-  build-windows:
-    strategy:
-      matrix:
-        arch:
-          - i686
-          - x86_64
+  build-windows-x86_64:
+    name: Build veyon_plus for Windows x64
     runs-on: ubuntu-latest
     container: veyon/ci-mingw-w64:main
     steps:
@@ -36,4 +17,11 @@ jobs:
         with:
           submodules: recursive
       - run: git config --global --add safe.directory $GITHUB_WORKSPACE
-      - run: .ci/windows/build.sh ${{matrix.arch}}
+      - name: Build Windows x64
+        run: .ci/windows/build.sh x86_64
+      - name: Upload Windows x64 build
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyon-plus-windows-x64
+          path: veyon-*win*
+          if-no-files-found: error
