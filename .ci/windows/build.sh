@@ -24,11 +24,15 @@ cd "$BUILDDIR"
 export MINGW_PREFIX="$PREFIX"
 export MINGW_TARGET="$TARGET"
 export MINGW_TOOL_PREFIX="$TOOL_PREFIX"
+export CC="gcc.exe"
+export CXX="g++.exe"
 
 cmake "$BASEDIR" \
   -G Ninja \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
+  -DCMAKE_C_COMPILER=gcc.exe \
+  -DCMAKE_CXX_COMPILER=g++.exe \
   -DCMAKE_PREFIX_PATH="$WIN_PREFIX" \
   -DMINGW_PREFIX="$WIN_PREFIX" \
   -DMINGW_TARGET="$TARGET" \
