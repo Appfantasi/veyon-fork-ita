@@ -10,7 +10,7 @@ if [[ "$1" != "x86_64" ]]; then
   exit 2
 fi
 
-PREFIX="${MINGW_PREFIX:-/mingw64}"
+PREFIX="${MINGW_PREFIX:-/ucrt64}"
 TARGET="${MINGW_TARGET:-x86_64-w64-mingw32}"
 
 "$BASEDIR/.ci/common/strip-ultravnc-sources.sh"
