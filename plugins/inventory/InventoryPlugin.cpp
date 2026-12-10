@@ -104,10 +104,11 @@ bool InventoryPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const F
 		data.insert(QStringLiteral("RAM (Raw)"), ram.remove(QStringLiteral("Capacity=")).trimmed());
 #else
 		QProcess proc;
-		proc.start(QStringLiteral("sh"), {QStringLiteral("-c"), QStringLiteral("grep PRETTY_NAME /etc/os-release | cut -d'=' -f2 | tr -d '\\"'")});
+		proc.start(QStringLiteral("sh"), {QStringLiteral("-c"), QStringLiteral("grep PRETTY_NAME /etc/os-release | cut -d= -f2")});
 		proc.waitForFinished();
-		data.insert(QStringLiteral("OS"), QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed());
-
+		QString os = QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed();
+		os.remove(QLatin1Char('"'));
+		data.insert(QStringLiteral("OS"), os);
 		proc.start(QStringLiteral("sh"), {QStringLiteral("-c"), QStringLiteral("grep 'model name' /proc/cpuinfo | head -n 1 | cut -d':' -f2")});
 		proc.waitForFinished();
 		data.insert(QStringLiteral("CPU"), QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed());
