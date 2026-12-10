@@ -1,6 +1,6 @@
 # CreateTranslations.cmake - Copyright (c) 2020-2026 Tobias Junghans
 #
-# description: create Qt translation files
+# description: compile maintained Qt translation files
 # usage: create_translations(<TS FILES> <SOURCE FILES>)
 
 function(create_translations name ts_files source_files)
@@ -17,11 +17,14 @@ function(create_translations name ts_files source_files)
 		set(ts_target "${basename}_ts")
 		set(qm_target "${basename}_qm")
 		set(qm_file "${CMAKE_CURRENT_BINARY_DIR}/${basename}.qm")
-		add_custom_command(OUTPUT ${ts_file}
-			COMMAND Qt${QT_MAJOR_VERSION}::lupdate -locations none -no-obsolete ${source_files} -ts ${ts_file}
-			DEPENDS ${source_files})
-		add_custom_target(${ts_target} DEPENDS ${ts_file})
-		# add command and target for generating/updating QM file if TS file is newer or no QM file exists yet
+
+		# Translation source files are maintained in the repository. Do not run
+		# lupdate automatically as part of a normal build: on Windows, passing
+		# the complete Veyon source list exceeds the native command-line limit.
+		# The checked-in TS files are still compiled below into QM files.
+		add_custom_target(${ts_target} DEPENDS "${ts_file}")
+
+		# Generate the runtime translation from the existing TS source file.
 		add_custom_command(OUTPUT ${qm_file}
 			COMMAND Qt${QT_MAJOR_VERSION}::lrelease ${ts_file} -qm ${qm_file}
 			DEPENDS ${ts_file})
