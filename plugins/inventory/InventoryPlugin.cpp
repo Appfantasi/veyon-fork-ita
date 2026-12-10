@@ -88,23 +88,23 @@ bool InventoryPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const F
 
 #ifdef Q_OS_WIN
 		QProcess wmic;
-		wmic.start("wmic", {"os", "get", "Caption", "/value"});
+		wmic.start(QStringLiteral("wmic"), {QStringLiteral("os"), QStringLiteral("get"), QStringLiteral("Caption"), QStringLiteral("/value")});
 		wmic.waitForFinished();
 		QString os = QString::fromLocal8Bit(wmic.readAllStandardOutput()).trimmed();
-		data.insert(QStringLiteral("OS"), os.remove("Caption=").trimmed());
+		data.insert(QStringLiteral("OS"), os.remove(QStringLiteral("Caption=")).trimmed());
 
-		wmic.start("wmic", {"cpu", "get", "Name", "/value"});
+		wmic.start(QStringLiteral("wmic"), {QStringLiteral("cpu"), QStringLiteral("get"), QStringLiteral("Name"), QStringLiteral("/value")});
 		wmic.waitForFinished();
 		QString cpu = QString::fromLocal8Bit(wmic.readAllStandardOutput()).trimmed();
-		data.insert(QStringLiteral("CPU"), cpu.remove("Name=").trimmed());
-		
-		wmic.start("wmic", {"memorychip", "get", "Capacity", "/value"});
+		data.insert(QStringLiteral("CPU"), cpu.remove(QStringLiteral("Name=")).trimmed());
+
+		wmic.start(QStringLiteral("wmic"), {QStringLiteral("memorychip"), QStringLiteral("get"), QStringLiteral("Capacity"), QStringLiteral("/value")});
 		wmic.waitForFinished();
 		QString ram = QString::fromLocal8Bit(wmic.readAllStandardOutput()).trimmed();
-		data.insert(QStringLiteral("RAM (Raw)"), ram.remove("Capacity=").trimmed());
+		data.insert(QStringLiteral("RAM (Raw)"), ram.remove(QStringLiteral("Capacity=")).trimmed());
 #else
 		QProcess proc;
-		proc.start(QStringLiteral("sh"), {QStringLiteral("-c"), QStringLiteral("grep PRETTY_NAME /etc/os-release | cut -d'=' -f2 | tr -d '\"'")});
+		proc.start(QStringLiteral("sh"), {QStringLiteral("-c"), QStringLiteral("grep PRETTY_NAME /etc/os-release | cut -d'=' -f2 | tr -d '\\"'")});
 		proc.waitForFinished();
 		data.insert(QStringLiteral("OS"), QString::fromLocal8Bit(proc.readAllStandardOutput()).trimmed());
 
