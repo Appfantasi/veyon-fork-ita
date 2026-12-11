@@ -71,7 +71,8 @@ add_custom_target(windows-binaries
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/styles/*.dll ${WINDOWS_INSTALL_FILES}/styles
 	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/tls
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/tls/qopensslbackend.dll ${WINDOWS_INSTALL_FILES}/tls
-	COMMAND find ${WINDOWS_INSTALL_FILES} -type f \\( -name '*.dll' -o -name '*.exe' \\) -exec ${DLLDIR}/strip.exe '{}' '\\;'
+	COMMAND find ${WINDOWS_INSTALL_FILES} -type f -name '*.dll' -exec ${DLLDIR}/strip.exe '{}' '\\;'
+	COMMAND find ${WINDOWS_INSTALL_FILES} -type f -name '*.exe' -exec ${DLLDIR}/strip.exe '{}' '\\;'
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}/LICENSE.TXT
 	COMMAND cp ${CMAKE_SOURCE_DIR}/README.md ${WINDOWS_INSTALL_FILES}/README.TXT
