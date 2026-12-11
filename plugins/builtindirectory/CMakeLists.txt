@@ -16,3 +16,8 @@ build_veyon_plugin(builtindirectory
 	BuiltinDirectory.h
 	builtindirectory.qrc
 	)
+
+# Windows network management API used by workgroup discovery.
+if(WIN32)
+	target_link_libraries(builtindirectory PRIVATE netapi32)
+endif()
