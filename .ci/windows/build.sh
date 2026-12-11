@@ -41,7 +41,11 @@ cmake -S "$BASEDIR" -B "$BUILDDIR" \
   ${CMAKE_FLAGS:-}
 
 if [[ -z "${2:-}" ]]; then
-  ninja create-windows-installer
+  if ! ninja create-windows-installer; then
+    echo "Packaging failed. Dumping generated Windows batch files for diagnosis:"
+    find "$BUILDDIR" -type f -name 'windows-binaries-*.bat' -print -exec sed -n '1,160p' {} \;
+    exit 1
+  fi
 else
   ninja "${@:2}"
 fi
