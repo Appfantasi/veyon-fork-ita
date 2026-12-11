@@ -7,6 +7,15 @@ execute_process(
   OUTPUT_VARIABLE DLL_STDCXX_PATH
   OUTPUT_STRIP_TRAILING_WHITESPACE)
 
+# Some MinGW toolchains return only the DLL filename instead of its full path.
+# Resolve it from the active UCRT64 bin directory in that case.
+if(NOT IS_ABSOLUTE "${DLL_STDCXX_PATH}" OR NOT EXISTS "${DLL_STDCXX_PATH}")
+	set(DLL_STDCXX_PATH "${DLLDIR}/libstdc++-6.dll")
+endif()
+if(NOT EXISTS "${DLL_STDCXX_PATH}")
+	message(FATAL_ERROR "Could not locate libstdc++-6.dll: ${DLL_STDCXX_PATH}")
+endif()
+
 if(VEYON_BUILD_WIN64)
 	set(DLL_GCC "libgcc_s_seh-1.dll")
 	set(DLL_DDENGINE "ddengine64.dll")
