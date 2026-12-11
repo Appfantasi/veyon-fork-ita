@@ -77,6 +77,10 @@ jobs:
             -Wl,--out-implib,/ucrt64/lib/libinterception.dll.a
           test -f /ucrt64/bin/interception.dll
           test -f /ucrt64/lib/libinterception.dll.a
+          install -Dm644 "$RUNNER_TEMP/Interception/library/interception.h" /ucrt64/include/interception.h
+          install -Dm644 "$RUNNER_TEMP/Interception/library/common.ver" /ucrt64/include/common.ver
+          test -f /ucrt64/include/interception.h
+          test -f /ucrt64/include/common.ver
 
       - name: Build Windows x64
         env:
