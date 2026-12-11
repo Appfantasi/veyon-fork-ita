@@ -18,16 +18,16 @@ endif()
 add_custom_target(windows-binaries
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --config $<CONFIGURATION>
 	COMMAND rm -rf ${WINDOWS_INSTALL_FILES}*
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/interception
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/interception
 	COMMAND cp ${CMAKE_SOURCE_DIR}/3rdparty/interception/* ${WINDOWS_INSTALL_FILES}/interception
 	COMMAND cp ${CMAKE_SOURCE_DIR}/3rdparty/ddengine/${DLL_DDENGINE} ${WINDOWS_INSTALL_FILES}
 	COMMAND cp core/veyon-core.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND find . -mindepth 2 -name 'veyon-*.exe' -exec cp '{}' ${WINDOWS_INSTALL_FILES}/ '\;'
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/plugins
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/plugins
 	COMMAND find plugins/ -name '*.dll' -exec cp '{}' ${WINDOWS_INSTALL_FILES}/plugins/ '\;'
 	COMMAND mv ${WINDOWS_INSTALL_FILES}/plugins/lib*.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND mv ${WINDOWS_INSTALL_FILES}/plugins/vnchooks.dll ${WINDOWS_INSTALL_FILES}
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/translations
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/translations
 	COMMAND cp translations/*qm ${WINDOWS_INSTALL_FILES}/translations/
 	COMMAND cp ${DLLDIR}/libjpeg-8.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR}/libpng16-16.dll ${WINDOWS_INSTALL_FILES}
@@ -43,7 +43,7 @@ add_custom_target(windows-binaries
 	COMMAND cp ${DLLDIR}/libwinpthread-1.dll ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLL_STDCXX_PATH} ${WINDOWS_INSTALL_FILES}
 	COMMAND cp ${DLLDIR}/${DLL_GCC} ${WINDOWS_INSTALL_FILES}
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/crypto
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/crypto
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/crypto/libqca-ossl.dll ${WINDOWS_INSTALL_FILES}/crypto
 	COMMAND cp ${DLLDIR}/Qt6Core.dll
 				${DLLDIR}/Qt6Core5Compat.dll
@@ -54,13 +54,13 @@ add_custom_target(windows-binaries
 				${DLLDIR}/Qt6HttpServer.dll
 				${DLLDIR}/Qt6WebSockets.dll
 			${WINDOWS_INSTALL_FILES}
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/imageformats
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/imageformats
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/imageformats/qjpeg.dll ${WINDOWS_INSTALL_FILES}/imageformats
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/platforms
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/platforms
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/platforms/qwindows.dll ${WINDOWS_INSTALL_FILES}/platforms
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/styles
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/styles
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/styles/*.dll ${WINDOWS_INSTALL_FILES}/styles
-	COMMAND mkdir -p ${WINDOWS_INSTALL_FILES}/tls
+	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/tls
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/tls/qopensslbackend.dll ${WINDOWS_INSTALL_FILES}/tls
 	COMMAND ${MINGW_TOOL_PREFIX}strip ${WINDOWS_INSTALL_FILES}/*.dll ${WINDOWS_INSTALL_FILES}/*.exe ${WINDOWS_INSTALL_FILES}/plugins/*.dll ${WINDOWS_INSTALL_FILES}/platforms/*.dll ${WINDOWS_INSTALL_FILES}/styles/*.dll ${WINDOWS_INSTALL_FILES}/crypto/*.dll
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}
