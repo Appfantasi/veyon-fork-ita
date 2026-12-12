@@ -19,6 +19,7 @@ file(GET_RUNTIME_DEPENDENCIES
   EXECUTABLES ${_executables}
   LIBRARIES ${_libraries}
   DIRECTORIES "${_mingw_bin_real}" "${_stage_real}"
+  PRE_EXCLUDE_REGEXES "^api-ms-" "^ext-ms-"
   RESOLVED_DEPENDENCIES_VAR _resolved_dependencies
   UNRESOLVED_DEPENDENCIES_VAR _unresolved_dependencies
   CONFLICTING_DEPENDENCIES_PREFIX _conflicting_dependencies
@@ -40,8 +41,8 @@ foreach(_dependency IN LISTS _resolved_dependencies)
   endif()
 endforeach()
 
-if(_conflicting_dependencies)
-  message(FATAL_ERROR "Conflicting Windows runtime dependencies: ${_conflicting_dependencies}")
+if(_conflicting_dependencies_FILENAMES)
+  message(FATAL_ERROR "Conflicting Windows runtime dependencies: ${_conflicting_dependencies_FILENAMES}")
 endif()
 
 if(_unresolved_dependencies)
