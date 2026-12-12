@@ -66,6 +66,9 @@ MainWindow::MainWindow( VeyonMaster &masterCore, QWidget* parent ) :
 {
 	ui->setupUi( this );
 
+	// Allow the active mode button to be toggled off (notably Monitoring).
+	m_modeGroup->setExclusive(false);
+
 	restoreState( QByteArray::fromBase64( m_master.userConfig().windowState().toUtf8() ) );
 	restoreGeometry( QByteArray::fromBase64( m_master.userConfig().windowGeometry().toUtf8() ) );
 
@@ -446,7 +449,8 @@ ComputerControlInterfaceList MainWindow::selectedComputerControlInterfaces() con
 
 void MainWindow::closeEvent( QCloseEvent* event )
 {
-	if( m_master.currentMode() != VeyonCore::builtinFeatures().monitoringMode().feature().uid() )
+	if( m_master.currentMode().isNull() == false &&
+		m_master.currentMode() != VeyonCore::builtinFeatures().monitoringMode().feature().uid() )
 	{
 		const Feature& activeFeature = VeyonCore::featureManager().feature( m_master.currentMode() );
 
@@ -638,11 +642,12 @@ void MainWindow::addSubFeaturesToToolButton( QToolButton* button, const Feature&
 
 void MainWindow::updateModeButtonGroup()
 {
-	const auto& monitoringMode = VeyonCore::builtinFeatures().monitoringMode().feature();
+	const auto currentMode = m_master.currentMode();
 
-	if( m_master.currentMode() == monitoringMode.uid() )
+	for( auto* button : m_modeGroup->buttons() )
 	{
-		m_modeGroup->button( buttonId( monitoringMode ) )->setChecked( true );
+		button->setChecked( currentMode.isNull() == false &&
+							m_modeGroup->id( button ) == buttonId( VeyonCore::featureManager().feature( currentMode ) ) );
 	}
 }
 
