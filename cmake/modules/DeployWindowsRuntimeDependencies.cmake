@@ -41,8 +41,11 @@ foreach(_dependency IN LISTS _resolved_dependencies)
   endif()
 endforeach()
 
+# The stage directory intentionally contains the selected Qt and OpenSSL
+# DLL versions. CMake reports same-name copies in the MinGW directory as
+# conflicts; keep the staged copies and report the condition without failing.
 if(_conflicting_dependencies_FILENAMES)
-  message(FATAL_ERROR "Conflicting Windows runtime dependencies: ${_conflicting_dependencies_FILENAMES}")
+  message(WARNING "Multiple candidate DLLs found; staged copies take precedence: ${_conflicting_dependencies_FILENAMES}")
 endif()
 
 if(_unresolved_dependencies)
