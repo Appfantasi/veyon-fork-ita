@@ -1,6 +1,6 @@
 !define APP_NAME "Veyon Plus"
 !define COMP_NAME "Veyon Plus"
-!define WEB_SITE "https://veyon.io"
+!define WEB_SITE "https://github.com/Appfantasi/veyon-fork-ita"
 !define VERSION "@VERSION_MAJOR@.@VERSION_MINOR@.@VERSION_PATCH@.@VERSION_BUILD@"
 !define COPYRIGHT "2004-2026 Veyon Solutions / Tobias Junghans"
 !define DESCRIPTION "Veyon Plus Installer"
@@ -70,8 +70,8 @@ RequestExecutionLevel admin
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Run Veyon Plus Configurator now"
 !define MUI_FINISHPAGE_RUN_FUNCTION "RunConfigurator"
-!define MUI_FINISHPAGE_LINK "Veyon Plus project information"
-!define MUI_FINISHPAGE_LINK_LOCATION "https://www.paypal.com/cgi-bin/webscr?item_name=Donation+to+Veyon+-+OpenSource+classroom+management&cmd=_donations&business=donate%40veyon.io"
+!define MUI_FINISHPAGE_LINK "Visit the Veyon Plus project website"
+!define MUI_FINISHPAGE_LINK_LOCATION "${WEB_SITE}"
 
 !insertmacro MUI_PAGE_FINISH
 
@@ -144,7 +144,7 @@ RequestExecutionLevel admin
 
 ######################################################################
 
-Section "Veyon Service" SEC_SERVICE
+Section "Veyon Plus Service" SEC_SERVICE
 SectionIn RO
 ${INSTALL_TYPE}
 ClearErrors
@@ -207,7 +207,7 @@ ${EndIf}
 ExecWait '"$INSTDIR\veyon-wcli.exe" service start'
 SectionEnd
 
-Section "Veyon Master" SEC_MASTER
+Section "Veyon Plus Master" SEC_MASTER
 ${INSTALL_TYPE}
 SetOutPath "$INSTDIR"
 File "veyon-master.exe"
