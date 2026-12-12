@@ -209,11 +209,18 @@ void VeyonMaster::runFeature( const Feature& feature )
 	{
 		stopAllFeatures( computerControlInterfaces );
 
+		const Feature& monitoringModeFeature = VeyonCore::builtinFeatures().monitoringMode().feature();
+
+		// Clicking the already active Monitoring mode stops it instead of restarting it.
+		if( feature.uid() == monitoringModeFeature.uid() && m_currentMode == monitoringModeFeature.uid() )
+		{
+			m_currentMode = Feature::Uid();
+			return;
+		}
+
 		if( m_currentMode == feature.uid() ||
 			subFeatures( feature.uid() ).contains( VeyonCore::featureManager().feature( m_currentMode ) ) )
 		{
-			const Feature& monitoringModeFeature = VeyonCore::builtinFeatures().monitoringMode().feature();
-
 			VeyonCore::featureManager().startFeature( *this, monitoringModeFeature, computerControlInterfaces );
 			m_currentMode = monitoringModeFeature.uid();
 		}
