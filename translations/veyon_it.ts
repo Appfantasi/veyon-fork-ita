@@ -52,19 +52,19 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     <name>AccessControlConfigurationPage</name>
     <message>
         <source>Access Control</source>
-        <translation type="unfinished"></translation>
+        <translation>Controllo degli accessi</translation>
     </message>
     <message>
         <source>Access Control Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Impostazioni del controllo degli accessi</translation>
     </message>
     <message>
         <source>Blocked Applications (comma separated):</source>
-        <translation type="unfinished"></translation>
+        <translation>Applicazioni bloccate (separate da virgola):</translation>
     </message>
     <message>
         <source>Block internet access completely (override list)</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocca completamente l'accesso a Internet (ignora l'elenco)</translation>
     </message>
 </context>
 <context>
@@ -158,31 +158,31 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     <name>AccessControlPlugin</name>
     <message>
         <source>Block Internet</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocca Internet</translation>
     </message>
     <message>
         <source>Click this button to block internet access on selected computers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fai clic per bloccare l'accesso a Internet sui computer selezionati.</translation>
     </message>
     <message>
         <source>Block Apps</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocca applicazioni</translation>
     </message>
     <message>
         <source>Click this button to block restricted applications on selected computers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fai clic per bloccare le applicazioni non consentite sui computer selezionati.</translation>
     </message>
     <message>
         <source>Block USB</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocca USB</translation>
     </message>
     <message>
         <source>Click this button to block USB storage devices on selected computers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fai clic per bloccare i dispositivi di archiviazione USB sui computer selezionati.</translation>
     </message>
     <message>
         <source>Internet and Application Access Control</source>
-        <translation type="unfinished"></translation>
+        <translation>Controllo dell'accesso a Internet e alle applicazioni</translation>
     </message>
 </context>
 <context>
@@ -362,70 +362,71 @@ Se sei interessato alla traduzione di Veyon nella tua lingua locale o in qualche
     <name>AnnotationPlugin</name>
     <message>
         <source>Ekran Çizimi</source>
-        <translation type="unfinished"></translation>
+        <translation>Disegno sullo schermo</translation>
     </message>
     <message>
         <source>Ekran üzerinde serbest çizim yapın.</source>
-        <translation type="unfinished"></translation>
+        <translation>Disegna liberamente sullo schermo.</translation>
     </message>
     <message>
         <source>Ekran Çizimi (Anotasyon)</source>
-        <translation type="unfinished"></translation>
+        <translation>Disegno sullo schermo (annotazione)</translation>
     </message>
 </context>
 <context>
     <name>AppBlockerDialog</name>
     <message>
         <source>Kara Liste Yönetimi (Uygulama Engelleyici)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gestione della lista nera (blocco applicazioni)</translation>
     </message>
     <message>
         <source>Sadece sistem ve program klasörlerindeki uygulamalara izin ver
 (Taşınabilir/İndirilen uygulamaları engelle)</source>
-        <translation type="unfinished"></translation>
+        <translation>Consenti solo le applicazioni nelle cartelle di sistema e dei programmi
+(Blocca le applicazioni portatili o scaricate)</translation>
     </message>
     <message>
         <source>Engellenen Uygulamalar (örn: minecraft.exe):</source>
-        <translation type="unfinished"></translation>
+        <translation>Applicazioni bloccate (es. minecraft.exe):</translation>
     </message>
     <message>
         <source>Uygulama adı...</source>
-        <translation type="unfinished"></translation>
+        <translation>Nome dell'applicazione...</translation>
     </message>
     <message>
         <source>Ekle</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiungi</translation>
     </message>
     <message>
         <source>Seçileni Kaldır</source>
-        <translation type="unfinished"></translation>
+        <translation>Rimuovi selezionato</translation>
     </message>
     <message>
         <source>Uygula ve Kapat</source>
-        <translation type="unfinished"></translation>
+        <translation>Applica e chiudi</translation>
     </message>
     <message>
         <source>Uyarı</source>
-        <translation type="unfinished"></translation>
+        <translation>Avviso</translation>
     </message>
     <message>
         <source>Bu uygulama zaten listede!</source>
-        <translation type="unfinished"></translation>
+        <translation>Questa applicazione è già presente nell'elenco!</translation>
     </message>
 </context>
 <context>
     <name>AppBlockerPlugin</name>
     <message>
         <source>Uygulama Engelle (Kara Liste)</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocca applicazioni (lista nera)</translation>
     </message>
     <message>
         <source>Öğrencilerin belirli programları çalıştırmasını engeller.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impedisce agli studenti di eseguire determinati programmi.</translation>
     </message>
     <message>
         <source>Uygulama Engelleyici (Kara Liste)</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocco applicazioni (lista nera)</translation>
     </message>
 </context>
 <context>
@@ -835,11 +836,11 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Scan network for computers</source>
-        <translation type="unfinished"></translation>
+        <translation>Cerca i computer nella rete</translation>
     </message>
     <message>
         <source>Ağı Tara</source>
-        <translation type="unfinished"></translation>
+        <translation>Analizza la rete</translation>
     </message>
     <message>
         <source>Name</source>
@@ -883,19 +884,19 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>Avviso</translation>
     </message>
     <message>
         <source>Please select a location first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona prima una posizione.</translation>
     </message>
     <message>
         <source>Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Informazioni</translation>
     </message>
     <message>
         <source>No computers found in the workgroup.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nessun computer trovato nel gruppo di lavoro.</translation>
     </message>
 </context>
 <context>
@@ -1167,45 +1168,45 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <name>ChatMasterDialog</name>
     <message>
         <source>Veyon Chat - Öğretmen</source>
-        <translation type="unfinished"></translation>
+        <translation>Chat Veyon - Docente</translation>
     </message>
     <message>
         <source>Gönder</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia</translation>
     </message>
 </context>
 <context>
     <name>ChatPlugin</name>
     <message>
         <source>Sohbet (Chat)</source>
-        <translation type="unfinished"></translation>
+        <translation>Chat</translation>
     </message>
     <message>
         <source>Öğrencilerle karşılıklı sohbet başlatın.</source>
-        <translation type="unfinished"></translation>
+        <translation>Avvia una conversazione con gli studenti.</translation>
     </message>
     <message>
         <source>El Kaldırma</source>
-        <translation type="unfinished"></translation>
+        <translation>Alza la mano</translation>
     </message>
     <message>
         <source>%1 (%2) adlı öğrenci soru sormak istiyor!</source>
-        <translation type="unfinished"></translation>
+        <translation>Lo studente %1 (%2) desidera fare una domanda!</translation>
     </message>
     <message>
         <source>2-Way Chat Plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>Plugin per chat bidirezionale</translation>
     </message>
 </context>
 <context>
     <name>ChatStudentDialog</name>
     <message>
         <source>Veyon Chat - Öğretmenle Sohbet</source>
-        <translation type="unfinished"></translation>
+        <translation>Chat Veyon - Conversazione con il docente</translation>
     </message>
     <message>
         <source>Gönder</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia</translation>
     </message>
 </context>
 <context>
@@ -2161,7 +2162,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <name>FileTransferController</name>
     <message>
         <source>Could not open file %1 for reading! Please check your permissions!</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile aprire il file %1 in lettura. Verifica i tuoi permessi.</translation>
     </message>
 </context>
 <context>
@@ -2270,77 +2271,77 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <name>FocusTrackerDialog</name>
     <message>
         <source>Dikkat Takibi - Aktif Pencereler</source>
-        <translation type="unfinished"></translation>
+        <translation>Monitoraggio dell'attenzione - Finestre attive</translation>
     </message>
     <message>
         <source>Bilgisayar (IP)</source>
-        <translation type="unfinished"></translation>
+        <translation>Computer (IP)</translation>
     </message>
     <message>
         <source>Aktif Uygulama / Pencere</source>
-        <translation type="unfinished"></translation>
+        <translation>Applicazione / finestra attiva</translation>
     </message>
 </context>
 <context>
     <name>FocusTrackerPlugin</name>
     <message>
         <source>Dikkat Takibi</source>
-        <translation type="unfinished"></translation>
+        <translation>Monitoraggio dell'attenzione</translation>
     </message>
     <message>
         <source>Öğrencilerin anlık olarak hangi pencerede çalıştığını takip edin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Controlla in tempo reale su quale finestra stanno lavorando gli studenti.</translation>
     </message>
     <message>
         <source>Bilinmiyor / Masaüstü</source>
-        <translation type="unfinished"></translation>
+        <translation>Sconosciuto / Desktop</translation>
     </message>
     <message>
         <source>Bilinmeyen Pencere (xdotool kurulu olmayabilir)</source>
-        <translation type="unfinished"></translation>
+        <translation>Finestra sconosciuta (xdotool potrebbe non essere installato)</translation>
     </message>
     <message>
         <source>Öğrenci Dikkat Takibi (Focus Tracker)</source>
-        <translation type="unfinished"></translation>
+        <translation>Monitoraggio dell'attenzione degli studenti</translation>
     </message>
 </context>
 <context>
     <name>GamificationPlugin</name>
     <message>
         <source>Rozet Gönder</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia un distintivo</translation>
     </message>
     <message>
         <source>Öğrencilere tebrik ve ödül rozeti gönderin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia agli studenti distintivi di congratulazione e premio.</translation>
     </message>
     <message>
         <source>⭐ Yıldız</source>
-        <translation type="unfinished"></translation>
+        <translation>⭐ Stella</translation>
     </message>
     <message>
         <source>👏 Harika İş!</source>
-        <translation type="unfinished"></translation>
+        <translation>👏 Ottimo lavoro!</translation>
     </message>
     <message>
         <source>🚀 Mükemmel Kod</source>
-        <translation type="unfinished"></translation>
+        <translation>🚀 Codice eccellente</translation>
     </message>
     <message>
         <source>🥇 Birinci Sınıf!</source>
-        <translation type="unfinished"></translation>
+        <translation>🥇 Primo della classe!</translation>
     </message>
     <message>
         <source>💡 Harika Fikir</source>
-        <translation type="unfinished"></translation>
+        <translation>💡 Ottima idea</translation>
     </message>
     <message>
         <source>Öğrencilere göndermek istediğiniz rozeti seçin:</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona il distintivo da inviare agli studenti:</translation>
     </message>
     <message>
         <source>Gamification &amp; Badges Plugin</source>
-        <translation type="unfinished"></translation>
+        <translation>Plugin per gamification e distintivi</translation>
     </message>
 </context>
 <context>
@@ -2541,89 +2542,89 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <name>InventoryMasterDialog</name>
     <message>
         <source>System Inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>Inventario di sistema</translation>
     </message>
     <message>
         <source>Computer / Property</source>
-        <translation type="unfinished"></translation>
+        <translation>Computer / Proprietà</translation>
     </message>
     <message>
         <source>Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Valore</translation>
     </message>
     <message>
         <source>Refresh Inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiorna inventario</translation>
     </message>
     <message>
         <source>Export to CSV</source>
-        <translation type="unfinished"></translation>
+        <translation>Esporta in CSV</translation>
     </message>
     <message>
         <source>Waiting for data...</source>
-        <translation type="unfinished"></translation>
+        <translation>In attesa dei dati...</translation>
     </message>
     <message>
         <source>Data received</source>
-        <translation type="unfinished"></translation>
+        <translation>Dati ricevuti</translation>
     </message>
     <message>
         <source>CSV Files (*.csv);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>File CSV (*.csv);;Tutti i file (*)</translation>
     </message>
     <message>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>Errore</translation>
     </message>
     <message>
         <source>Could not open file for writing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile aprire il file in scrittura!</translation>
     </message>
     <message>
         <source>Success</source>
-        <translation type="unfinished"></translation>
+        <translation>Operazione riuscita</translation>
     </message>
     <message>
         <source>Inventory successfully exported to CSV!</source>
-        <translation type="unfinished"></translation>
+        <translation>Inventario esportato correttamente in formato CSV!</translation>
     </message>
 </context>
 <context>
     <name>InventoryPlugin</name>
     <message>
         <source>System Inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>Inventario di sistema</translation>
     </message>
     <message>
         <source>Click this button to fetch hardware/software inventory of selected computers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fai clic per recuperare l'inventario hardware e software dei computer selezionati.</translation>
     </message>
     <message>
         <source>Hardware and Software Inventory</source>
-        <translation type="unfinished"></translation>
+        <translation>Inventario hardware e software</translation>
     </message>
 </context>
 <context>
     <name>KioskModePlugin</name>
     <message>
         <source>Sınav Modu (Kiosk)</source>
-        <translation type="unfinished"></translation>
+        <translation>Modalità esame (chiosco)</translation>
     </message>
     <message>
         <source>Öğrencileri sadece belirlediğiniz URL&apos;ye girmeye zorlayın.</source>
-        <translation type="unfinished"></translation>
+        <translation>Consenti agli studenti di accedere esclusivamente all'URL specificato.</translation>
     </message>
     <message>
         <source>Sınav Modunu Başlat</source>
-        <translation type="unfinished"></translation>
+        <translation>Avvia modalità esame</translation>
     </message>
     <message>
         <source>Sınav adresini veya web sitesi URL&apos;sini girin:</source>
-        <translation type="unfinished"></translation>
+        <translation>Inserisci l'indirizzo dell'esame o l'URL del sito web:</translation>
     </message>
     <message>
         <source>Sınav / Kiosk Modu (Web Filtreleme)</source>
-        <translation type="unfinished"></translation>
+        <translation>Modalità esame / chiosco (filtro web)</translation>
     </message>
 </context>
 <context>
@@ -2784,7 +2785,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>e.g. name or description</source>
-        <translation type="unfinished"></translation>
+        <translation>ad es. nome o descrizione</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2952,7 +2953,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>List all entries of a location</source>
-        <translation type="unfinished"></translation>
+        <translation>Elenca tutte le voci di una posizione</translation>
     </message>
     <message>
         <source>List all locations</source>
@@ -3407,7 +3408,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <name>LuckyWidget</name>
     <message>
         <source>🎉 ŞANSLI KİŞİ SENSİN! 🎉</source>
-        <translation type="unfinished"></translation>
+        <translation>🎉 SEI TU IL FORTUNATO! 🎉</translation>
     </message>
 </context>
 <context>
@@ -3477,7 +3478,7 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
     <message>
         <source>Ctrl+S</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3656,7 +3657,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>User interface</source>
-        <translation type="unfinished"></translation>
+        <translation>Interfaccia utente</translation>
     </message>
     <message>
         <source>Text color</source>
@@ -3672,7 +3673,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Thumbnail spacing</source>
-        <translation type="unfinished"></translation>
+        <translation>Spaziatura delle miniature</translation>
     </message>
     <message>
         <source> px</source>
@@ -3684,7 +3685,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Computer thumbnail caption</source>
-        <translation type="unfinished"></translation>
+        <translation>Etichetta della miniatura del computer</translation>
     </message>
     <message>
         <source>Computer and user name</source>
@@ -3708,7 +3709,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Thumbnail update interval</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervallo di aggiornamento delle miniature</translation>
     </message>
     <message>
         <source>Sort order</source>
@@ -3716,7 +3717,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Thumbnail aspect ratio</source>
-        <translation type="unfinished"></translation>
+        <translation>Proporzioni delle miniature</translation>
     </message>
     <message>
         <source>Highest</source>
@@ -3740,11 +3741,11 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Image quality in monitoring mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Qualità dell'immagine in modalità monitoraggio</translation>
     </message>
     <message>
         <source>Remote access image quality</source>
-        <translation type="unfinished"></translation>
+        <translation>Qualità dell'immagine per l'accesso remoto</translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -3951,7 +3952,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>Identifica gli utenti nelle sessioni guest</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3974,11 +3975,11 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     <name>NetworkDiscoveryDialog</name>
     <message>
         <source>Bilgisayarları Seçin (Select Computers)</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona i computer</translation>
     </message>
     <message>
         <source>Ağda bulunan bilgisayarlar. Eklemek istediklerinizi seçin:</source>
-        <translation type="unfinished"></translation>
+        <translation>Computer presenti nella rete. Seleziona quelli da aggiungere:</translation>
     </message>
 </context>
 <context>
@@ -4140,7 +4141,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Please specify the command to display help for!</source>
-        <translation type="unfinished"></translation>
+        <translation>Specifica il comando per il quale visualizzare la guida.</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -4214,81 +4215,81 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     <name>QuickQuizPlugin</name>
     <message>
         <source>Anket Gönder</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia sondaggio</translation>
     </message>
     <message>
         <source>Öğrencilere çoktan seçmeli hızlı bir anket veya soru gönderin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia agli studenti un rapido sondaggio o una domanda a scelta multipla.</translation>
     </message>
     <message>
         <source>Hızlı Anket ve Quiz Sistemi</source>
-        <translation type="unfinished"></translation>
+        <translation>Sistema di sondaggi e quiz rapidi</translation>
     </message>
 </context>
 <context>
     <name>QuizCreatorDialog</name>
     <message>
         <source>Hızlı Anket Gönder</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia sondaggio rapido</translation>
     </message>
     <message>
         <source>Soru Metni:</source>
-        <translation type="unfinished"></translation>
+        <translation>Testo della domanda:</translation>
     </message>
     <message>
         <source>A Şıkkı</source>
-        <translation type="unfinished"></translation>
+        <translation>Opzione A</translation>
     </message>
     <message>
         <source>B Şıkkı</source>
-        <translation type="unfinished"></translation>
+        <translation>Opzione B</translation>
     </message>
     <message>
         <source>C Şıkkı</source>
-        <translation type="unfinished"></translation>
+        <translation>Opzione C</translation>
     </message>
     <message>
         <source>D Şıkkı</source>
-        <translation type="unfinished"></translation>
+        <translation>Opzione D</translation>
     </message>
     <message>
         <source>Öğrencilere Gönder</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia agli studenti</translation>
     </message>
     <message>
         <source>Canlı Sonuçlar</source>
-        <translation type="unfinished"></translation>
+        <translation>Risultati in tempo reale</translation>
     </message>
 </context>
 <context>
     <name>RandomPickerPlugin</name>
     <message>
         <source>Öğrenci Seç</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona uno studente</translation>
     </message>
     <message>
         <source>Laboratuvardaki aktif öğrenciler arasından rastgele birini seçerek animasyon gösterir.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona casualmente uno degli studenti attivi nel laboratorio e mostra un'animazione.</translation>
     </message>
     <message>
         <source>Uyarı</source>
-        <translation type="unfinished"></translation>
+        <translation>Avviso</translation>
     </message>
     <message>
         <source>Seçim yapılabilecek hiçbir aktif bilgisayar bulunamadı!</source>
-        <translation type="unfinished"></translation>
+        <translation>Non è disponibile alcun computer attivo da selezionare!</translation>
     </message>
     <message>
         <source>Sonuç</source>
-        <translation type="unfinished"></translation>
+        <translation>Risultato</translation>
     </message>
     <message>
         <source>Şanslı Bilgisayar Seçildi! Ekranda animasyon oynatılıyor...</source>
-        <translation type="unfinished"></translation>
+        <translation>Computer fortunato selezionato! Animazione in corso...</translation>
     </message>
     <message>
         <source>Rastgele Öğrenci Seçici (Şans Çarkı)</source>
-        <translation type="unfinished"></translation>
+        <translation>Selettore casuale degli studenti (ruota della fortuna)</translation>
     </message>
 </context>
 <context>
@@ -4448,11 +4449,11 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
     </message>
     <message>
         <source>Lock Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocca schermo</translation>
     </message>
     <message>
         <source>Enter a custom message to display on locked screens (leave empty for default):</source>
-        <translation type="unfinished"></translation>
+        <translation>Inserisci un messaggio personalizzato da mostrare sugli schermi bloccati (lascia vuoto per usare quello predefinito):</translation>
     </message>
     <message>
         <source>Lock screen and input devices of a computer</source>
@@ -4714,7 +4715,9 @@ Typically this is required to support terminal servers.</source>
         <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
 
 Example: [^-]*-(PC[0-9]*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Facoltativamente, inserisci un'espressione regolare con un gruppo di cattura per estrarre una parte del nome del computer e utilizzarla come nome visualizzato.
+
+Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Restart Veyon Service</source>
@@ -4907,121 +4910,121 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>SurveyMasterDialog</name>
     <message>
         <source>Survey Control Panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Pannello di controllo dei sondaggi</translation>
     </message>
     <message>
         <source>Question Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo di domanda:</translation>
     </message>
     <message>
         <source>Single Choice (Radio)</source>
-        <translation type="unfinished"></translation>
+        <translation>Scelta singola (pulsanti di opzione)</translation>
     </message>
     <message>
         <source>Multiple Choice (Checkbox)</source>
-        <translation type="unfinished"></translation>
+        <translation>Scelta multipla (caselle di controllo)</translation>
     </message>
     <message>
         <source>Short Text (1 line)</source>
-        <translation type="unfinished"></translation>
+        <translation>Testo breve (1 riga)</translation>
     </message>
     <message>
         <source>Long Text (Multi-line)</source>
-        <translation type="unfinished"></translation>
+        <translation>Testo lungo (più righe)</translation>
     </message>
     <message>
         <source>True / False</source>
-        <translation type="unfinished"></translation>
+        <translation>Vero / Falso</translation>
     </message>
     <message>
         <source>Question:</source>
-        <translation type="unfinished"></translation>
+        <translation>Domanda:</translation>
     </message>
     <message>
         <source>Options:</source>
-        <translation type="unfinished"></translation>
+        <translation>Opzioni:</translation>
     </message>
     <message>
         <source>Enter new option here...</source>
-        <translation type="unfinished"></translation>
+        <translation>Inserisci qui la nuova opzione...</translation>
     </message>
     <message>
         <source>Add Option</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiungi opzione</translation>
     </message>
     <message>
         <source>Remove Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Rimuovi selezionata</translation>
     </message>
     <message>
         <source>Send Survey</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia sondaggio</translation>
     </message>
     <message>
         <source>Stop Survey (Close on students)</source>
-        <translation type="unfinished"></translation>
+        <translation>Interrompi sondaggio (chiudi sui computer degli studenti)</translation>
     </message>
     <message>
         <source>Computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Computer</translation>
     </message>
     <message>
         <source>Answer</source>
-        <translation type="unfinished"></translation>
+        <translation>Risposta</translation>
     </message>
     <message>
         <source>Survey</source>
-        <translation type="unfinished"></translation>
+        <translation>Sondaggio</translation>
     </message>
     <message>
         <source>No computers selected.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nessun computer selezionato.</translation>
     </message>
     <message>
         <source>Survey sent to %1 computers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sondaggio inviato a %1 computer.</translation>
     </message>
 </context>
 <context>
     <name>SurveyPlugin</name>
     <message>
         <source>Survey</source>
-        <translation type="unfinished"></translation>
+        <translation>Sondaggio</translation>
     </message>
     <message>
         <source>Send a multiple choice question to students</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia una domanda a scelta multipla agli studenti</translation>
     </message>
     <message>
         <source>Multiple Choice Survey</source>
-        <translation type="unfinished"></translation>
+        <translation>Sondaggio a scelta multipla</translation>
     </message>
 </context>
 <context>
     <name>SurveyStudentDialog</name>
     <message>
         <source>Survey</source>
-        <translation type="unfinished"></translation>
+        <translation>Sondaggio</translation>
     </message>
     <message>
         <source>Question Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Testo della domanda</translation>
     </message>
     <message>
         <source>Gönder / Submit</source>
-        <translation type="unfinished"></translation>
+        <translation>Invia</translation>
     </message>
     <message>
         <source>True</source>
-        <translation type="unfinished"></translation>
+        <translation>Vero</translation>
     </message>
     <message>
         <source>False</source>
-        <translation type="unfinished"></translation>
+        <translation>Falso</translation>
     </message>
     <message>
         <source>Cevabınız gönderildi / Your answer has been submitted.</source>
-        <translation type="unfinished"></translation>
+        <translation>La tua risposta è stata inviata.</translation>
     </message>
 </context>
 <context>
@@ -5032,15 +5035,15 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Soru Sor / Öğretmenle Sohbet Et</source>
-        <translation type="unfinished"></translation>
+        <translation>Fai una domanda / Chatta con il docente</translation>
     </message>
     <message>
         <source>Bildirim</source>
-        <translation type="unfinished"></translation>
+        <translation>Notifica</translation>
     </message>
     <message>
         <source>Öğretmeninize el kaldırma bildiriminiz iletildi.</source>
-        <translation type="unfinished"></translation>
+        <translation>La notifica di richiesta di parola è stata inviata al docente.</translation>
     </message>
 </context>
 <context>
@@ -5130,23 +5133,23 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>UsbLockPlugin</name>
     <message>
         <source>USB Kilitle</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocca USB</translation>
     </message>
     <message>
         <source>Öğrenci bilgisayarlarında USB kullanımını yasakla.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impedisci l'utilizzo delle unità USB sui computer degli studenti.</translation>
     </message>
     <message>
         <source>USB İzin Ver</source>
-        <translation type="unfinished"></translation>
+        <translation>Consenti USB</translation>
     </message>
     <message>
         <source>Öğrenci bilgisayarlarında USB kullanımına izin ver.</source>
-        <translation type="unfinished"></translation>
+        <translation>Consenti l'utilizzo delle unità USB sui computer degli studenti.</translation>
     </message>
     <message>
         <source>USB Flash Bellek Kilitleme Eklentisi</source>
-        <translation type="unfinished"></translation>
+        <translation>Plugin per il blocco delle unità flash USB</translation>
     </message>
 </context>
 <context>
@@ -5215,7 +5218,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Invalid command!</source>
-        <translation type="unfinished"></translation>
+        <translation>Comando non valido!</translation>
     </message>
     <message>
         <source>Invalid arguments given</source>
@@ -5235,7 +5238,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Unknown result!</source>
-        <translation type="unfinished"></translation>
+        <translation>Risultato sconosciuto!</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -5390,11 +5393,11 @@ Example: [^-]*-(PC[0-9]*)</source>
     <name>WhiteboardWidget</name>
     <message>
         <source>Temizle</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancella</translation>
     </message>
     <message>
         <source>Kapat (Esc)</source>
-        <translation type="unfinished"></translation>
+        <translation>Chiudi (Esc)</translation>
     </message>
 </context>
 <context>
