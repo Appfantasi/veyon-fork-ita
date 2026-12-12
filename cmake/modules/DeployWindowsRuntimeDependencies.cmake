@@ -19,7 +19,18 @@ file(GET_RUNTIME_DEPENDENCIES
   EXECUTABLES ${_executables}
   LIBRARIES ${_libraries}
   DIRECTORIES "${_mingw_bin_real}" "${_stage_real}"
-  PRE_EXCLUDE_REGEXES "^api-ms-" "^ext-ms-"
+  # Windows optional-feature/system components may be referenced by system DLLs
+  # but are not redistributable application dependencies. Exclude these known
+  # Windows components just like API-set forwarders.
+  PRE_EXCLUDE_REGEXES
+    "^api-ms-" "^ext-ms-"
+    "^AzureAttestManager\\.dll$"
+    "^AzureAttestNormal\\.dll$"
+    "^HvsiFileTrust\\.dll$"
+    "^PdmUtilities\\.dll$"
+    "^WTDSENSOR\\.dll$"
+    "^wpaxholder\\.dll$"
+    "^wtdccm\\.dll$"
   RESOLVED_DEPENDENCIES_VAR _resolved_dependencies
   UNRESOLVED_DEPENDENCIES_VAR _unresolved_dependencies
   CONFLICTING_DEPENDENCIES_PREFIX _conflicting_dependencies
