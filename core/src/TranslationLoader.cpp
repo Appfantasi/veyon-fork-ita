@@ -59,22 +59,36 @@ bool TranslationLoader::load( const QString& resourceName )
 		auto translator = new QTranslator( VeyonCore::instance() );
 		translator->setObjectName( resourceName );
 
-		if( configuredLocale == QLocale::C ||
-			translator->load( QStringLiteral( "%1_%2.qm" ).arg( resourceName, configuredLocale.name() ),
-							  translationsDirectory ) == false )
+		// Translation catalogs are commonly named with only the language code
+		// (e.g. veyon_it.qm), while Windows locales usually include a region
+		// (e.g. it_IT). Try the full locale first, then the language-only catalog.
+		auto loadForLocale = [&]( const QLocale& locale )
+		{
+			const auto localeName = locale.name();
+			if( translator->load( QStringLiteral( "%1_%2.qm" ).arg( resourceName, localeName ),
+								  translationsDirectory ) )
+			{
+				return true;
+			}
+
+			const auto languageName = localeName.section( QLatin1Char('_'), 0, 0 );
+			return languageName != localeName &&
+				translator->load( QStringLiteral( "%1_%2.qm" ).arg( resourceName, languageName ),
+								  translationsDirectory );
+		};
+
+		if( configuredLocale == QLocale::C )
 		{
 			configuredLocale = QLocale::system(); // Flawfinder: ignore
+		}
 
-			if( translator->load( QStringLiteral( "%1_%2.qm" ).arg( resourceName, configuredLocale.name() ),
-								  translationsDirectory ) == false )
-			{
-				delete translator;
-				return false;
-			}
+		if( loadForLocale( configuredLocale ) == false )
+		{
+			delete translator;
+			return false;
 		}
 
 		QLocale::setDefault( configuredLocale );
-
 		QCoreApplication::installTranslator( translator );
 	}
 
