@@ -11,8 +11,7 @@ enum class AppBlockerCommand {
 };
 
 enum class AppBlockerArgument {
-	AppList = 0,
-	WhitelistMode = 1
+	AppList = 0
 };
 
 class VEYON_CORE_EXPORT AppBlockerPlugin : public QObject, public FeatureProviderInterface, public PluginInterface
@@ -26,9 +25,9 @@ public:
 	Plugin::Uid uid() const override { return Plugin::Uid{QStringLiteral("f1e2d3c4-b5a6-9788-1234-56789abcdef0")}; }
 	QVersionNumber version() const override { return QVersionNumber(1, 0); }
 	QString name() const override { return QStringLiteral("appblocker"); }
-	QString description() const override { return tr("Uygulama Engelleyici (Kara Liste)"); }
-	QString vendor() const override { return QStringLiteral("Veyon Community"); }
-	QString copyright() const override { return QStringLiteral("Efrail"); }
+	QString description() const override { return tr("Gestione delle applicazioni da chiudere"); }
+	QString vendor() const override { return QStringLiteral("Veyon Plus"); }
+	QString copyright() const override { return QStringLiteral("Veyon Plus"); }
 	const FeatureList& featureList() const override { return m_features; }
 
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
@@ -46,10 +45,10 @@ private Q_SLOTS:
 
 private:
 	void loadWorkerBlacklist();
+	void clearWorkerBlacklist();
+
 	const Feature m_appBlockerFeature;
 	const FeatureList m_features;
-
 	QTimer m_killTimer;
 	QStringList m_blockedApps;
-	bool m_whitelistModeEnabled = false;
 };
