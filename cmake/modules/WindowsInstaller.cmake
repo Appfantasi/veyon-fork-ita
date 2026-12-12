@@ -71,6 +71,8 @@ add_custom_target(windows-binaries
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/styles/*.dll ${WINDOWS_INSTALL_FILES}/styles
 	COMMAND ${CMAKE_COMMAND} -E make_directory ${WINDOWS_INSTALL_FILES}/tls
 	COMMAND cp ${MINGW_PREFIX}/share/qt6/plugins/tls/qopensslbackend.dll ${WINDOWS_INSTALL_FILES}/tls
+	# Resolve and bundle the full transitive MinGW/Qt runtime dependency closure.
+	COMMAND ${CMAKE_COMMAND} -DVEYON_STAGE_DIR=${WINDOWS_INSTALL_FILES} -DVEYON_MINGW_BIN_DIR=${DLLDIR} -P ${CMAKE_SOURCE_DIR}/cmake/modules/DeployWindowsRuntimeDependencies.cmake
 	COMMAND find ${WINDOWS_INSTALL_FILES} -type f -name '*.dll' -exec ${DLLDIR}/strip.exe '{}' '\\;'
 	COMMAND find ${WINDOWS_INSTALL_FILES} -type f -name '*.exe' -exec ${DLLDIR}/strip.exe '{}' '\\;'
 	COMMAND cp ${CMAKE_SOURCE_DIR}/COPYING ${WINDOWS_INSTALL_FILES}
