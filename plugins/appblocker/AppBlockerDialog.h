@@ -4,6 +4,7 @@
 #include <QListWidget>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QStringList>
 
 class AppBlockerDialog : public QDialog
 {
@@ -13,7 +14,6 @@ public:
 	~AppBlockerDialog() override = default;
 
 	QStringList getBlockedApps() const;
-	bool getWhitelistMode() const;
 
 private Q_SLOTS:
 	void addApp();
@@ -23,10 +23,9 @@ private Q_SLOTS:
 private:
 	void loadSettings();
 
-	QListWidget* m_listWidget;
-	QLineEdit* m_appInput;
-	QPushButton* m_addButton;
-	QPushButton* m_removeButton;
-	QPushButton* m_applyButton;
-	class QCheckBox* m_whitelistCheckbox;
+	QListWidget* m_listWidget = nullptr;
+	QLineEdit* m_appInput = nullptr;
+	QPushButton* m_addButton = nullptr;
+	QPushButton* m_removeButton = nullptr;
+	QPushButton* m_applyButton = nullptr;
 };
