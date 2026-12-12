@@ -1,6 +1,9 @@
 # Collect the complete transitive runtime dependency closure for the staged
 # Windows executables and DLLs. This runs in CMake script mode after the
 # manually selected Veyon and Qt files have been staged.
+if(POLICY CMP0207)
+  cmake_policy(SET CMP0207 NEW)
+endif()
 if(NOT DEFINED VEYON_STAGE_DIR OR NOT DEFINED VEYON_MINGW_BIN_DIR)
   message(FATAL_ERROR "VEYON_STAGE_DIR and VEYON_MINGW_BIN_DIR are required")
 endif()
@@ -19,18 +22,10 @@ file(GET_RUNTIME_DEPENDENCIES
   EXECUTABLES ${_executables}
   LIBRARIES ${_libraries}
   DIRECTORIES "${_mingw_bin_real}" "${_stage_real}"
-  # Windows optional-feature/system components may be referenced by system DLLs
-  # but are not redistributable application dependencies. Match the names
-  # broadly because CMake may normalize dependency paths before filtering.
-  PRE_EXCLUDE_REGEXES
-    "^api-ms-" "^ext-ms-"
-    ".*AzureAttestManager.*"
-    ".*AzureAttestNormal.*"
-    ".*HvsiFileTrust.*"
-    ".*PdmUtilities.*"
-    ".*WTDSENSOR.*"
-    ".*wpaxholder.*"
-    ".*wtdccm.*"
+  # Exclude Windows API-set imports before resolution. Optional Windows
+  # feature DLLs are filtered from the unresolved list below because CMake's
+  # pre-exclusion matching differs across Windows/CMake versions.
+  PRE_EXCLUDE_REGEXES "^api-ms-" "^ext-ms-"
   RESOLVED_DEPENDENCIES_VAR _resolved_dependencies
   UNRESOLVED_DEPENDENCIES_VAR _unresolved_dependencies
   CONFLICTING_DEPENDENCIES_PREFIX _conflicting_dependencies
@@ -59,10 +54,32 @@ if(_conflicting_dependencies_FILENAMES)
   message(WARNING "Multiple candidate DLLs found; staged copies take precedence: ${_conflicting_dependencies_FILENAMES}")
 endif()
 
-if(_unresolved_dependencies)
+# These optional Windows components can be imported by system libraries on
+# some runner images. They are part of Windows, not the Veyon redistributable.
+set(_optional_windows_feature_dlls
+  azureattestmanager.dll
+  azureattestnormal.dll
+  hvsifiletrust.dll
+  pdmutilities.dll
+  wtdsensor.dll
+  wpaxholder.dll
+  wtdccm.dll
+)
+set(_remaining_unresolved_dependencies)
+foreach(_dependency IN LISTS _unresolved_dependencies)
+  get_filename_component(_dependency_name "${_dependency}" NAME)
+  string(TOLOWER "${_dependency_name}" _dependency_name_lower)
+  if(_dependency_name_lower IN_LIST _optional_windows_feature_dlls)
+    message(STATUS "Ignoring optional Windows feature DLL: ${_dependency_name}")
+  else()
+    list(APPEND _remaining_unresolved_dependencies "${_dependency}")
+  endif()
+endforeach()
+
+if(_remaining_unresolved_dependencies)
   message(STATUS "Unresolved Windows runtime dependencies:")
-  foreach(_dependency IN LISTS _unresolved_dependencies)
+  foreach(_dependency IN LISTS _remaining_unresolved_dependencies)
     message(STATUS "  ${_dependency}")
   endforeach()
-  message(FATAL_ERROR "Windows runtime dependency scan found unresolved DLLs")
+  message(FATAL_ERROR "Windows runtime dependency scan found unresolved application DLLs")
 endif()
