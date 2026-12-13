@@ -1,0 +1,60 @@
+#pragma once
+
+#include "WebcamStreamProtocol.h"
+
+#include <QHash>
+#include <QHostAddress>
+#include <QNetworkInterface>
+#include <QObject>
+#include <QTimer>
+#include <QUdpSocket>
+
+class WebcamStreamReceiver final : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit WebcamStreamReceiver(QObject* parent = nullptr);
+
+    bool start(const QHostAddress& groupAddress,
+               quint16 port,
+               const QUuid& sessionId,
+               const QNetworkInterface& networkInterface = {});
+    void stop();
+    bool isRunning() const;
+
+Q_SIGNALS:
+    void accessUnitReceived(const QByteArray& accessUnit,
+                            quint64 timestampUsec,
+                            bool keyFrame);
+    void receiverError(const QString& message);
+
+private Q_SLOTS:
+    void readPendingDatagrams();
+    void discardExpiredFrames();
+
+private:
+    struct FrameBuffer
+    {
+        QList<QByteArray> packets;
+        quint16 expectedPackets = 0;
+        quint16 receivedPackets = 0;
+        quint64 timestampUsec = 0;
+        quint8 flags = 0;
+        qsizetype totalBytes = 0;
+        qint64 lastUpdateMs = 0;
+    };
+
+    static constexpr qsizetype MaxFrameSize = 8 * 1024 * 1024;
+    static constexpr quint16 MaxPacketsPerFrame = 8192;
+    static constexpr qsizetype MaxIncompleteFrames = 4;
+    static constexpr qint64 FrameTimeoutMs = 250;
+
+    QUdpSocket m_socket;
+    QTimer m_expiryTimer;
+    QHostAddress m_groupAddress;
+    QUuid m_sessionId;
+    QNetworkInterface m_networkInterface;
+    QHash<quint32, FrameBuffer> m_frames;
+    qint64 m_clockMs = 0;
+};
