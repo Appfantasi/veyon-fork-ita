@@ -203,7 +203,7 @@ private:
 WebcamPlugin::WebcamPlugin(QObject* parent) :
 	QObject(parent),
 	m_webcamFeature(QStringLiteral("TeacherWebcam"),
-		Feature::Flag::Action | Feature::Flag::Master | Feature::Flag::Worker,
+		Feature::Flag::Action | Feature::Flag::Master,
 		uid(), Feature::Uid(),
 		tr("Webcam docente"), {},
 		tr("Mostra l'anteprima della webcam docente; trasmissione agli studenti in sviluppo.")),
