@@ -3,10 +3,12 @@
 #include <QElapsedTimer>
 #include <QNetworkDatagram>
 
+#include <utility>
+
 WebcamStreamReceiver::WebcamStreamReceiver(QObject* parent) :
     QObject(parent),
-    m_socket(this),
-    m_expiryTimer(this)
+    m_socket(),
+    m_expiryTimer()
 {
     connect(&m_socket, &QUdpSocket::readyRead,
             this, &WebcamStreamReceiver::readPendingDatagrams);
