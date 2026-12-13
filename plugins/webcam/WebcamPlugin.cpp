@@ -54,7 +54,7 @@ public:
         m_encoder(),
         m_cameraSelector(new QComboBox(this)),
         m_preview(new QLabel(tr("Seleziona una webcam e premi Avvia anteprima."), this)),
-        m_startButton(new QPushButton(tr("Avvia anteprima"), this)),
+        m_startButton(new QPushButton(tr("Avvia webcam e trasmissione"), this)),
         m_stopButton(new QPushButton(tr("Ferma"), this)),
         m_status(new QLabel(this)),
         m_videoSink(new QVideoSink(this)),
@@ -258,7 +258,7 @@ WebcamPlugin::WebcamPlugin(QObject* parent) :
         Feature::Flag::Action | Feature::Flag::AllComponents,
         uid(), Feature::Uid(),
         tr("Webcam docente"), {},
-        tr("Predispone la ricezione multicast autenticata sui computer selezionati; trasmissione video in sviluppo.")),
+        tr("Acquisisce la webcam docente, codifica H.264 e invia il flusso multicast UDP autenticato ai computer selezionati.")),
     m_features({m_webcamFeature}),
     m_receiver(),
     m_sender()
