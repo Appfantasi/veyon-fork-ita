@@ -7,6 +7,7 @@
 #include <QUuid>
 
 #include <limits>
+#include <utility>
 
 namespace WebcamStreamProtocol
 {
@@ -17,7 +18,7 @@ namespace WebcamStreamProtocol
 constexpr quint32 Magic = 0x56504331; // "VPC1"
 constexpr quint8 Version = 1;
 constexpr qsizetype MaxDatagramSize = 1200;
-constexpr qsizetype HeaderSize = 38;
+constexpr qsizetype HeaderSize = 44;
 constexpr qsizetype MaxPayloadSize = MaxDatagramSize - HeaderSize;
 
 enum Flag : quint8
