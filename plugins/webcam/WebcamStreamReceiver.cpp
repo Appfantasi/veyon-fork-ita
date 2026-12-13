@@ -20,6 +20,7 @@ WebcamStreamReceiver::WebcamStreamReceiver(QObject* parent) :
 bool WebcamStreamReceiver::start(const QHostAddress& groupAddress,
                                  quint16 port,
                                  const QUuid& sessionId,
+                                 const QByteArray& authenticationKey,
                                  const QNetworkInterface& networkInterface)
 {
     stop();
@@ -27,20 +28,23 @@ bool WebcamStreamReceiver::start(const QHostAddress& groupAddress,
     if (groupAddress.protocol() != QAbstractSocket::IPv4Protocol ||
         !groupAddress.isMulticast() ||
         port == 0 ||
-        sessionId.isNull())
+        sessionId.isNull() ||
+        authenticationKey.size() != WebcamStreamProtocol::AuthenticationKeySize)
     {
-        Q_EMIT receiverError(tr("Parametri multicast o identificativo sessione non validi."));
+        Q_EMIT receiverError(tr("Parametri multicast, chiave o identificativo sessione non validi."));
         return false;
     }
 
     m_groupAddress = groupAddress;
     m_sessionId = sessionId;
+    m_authenticationKey = authenticationKey;
     m_networkInterface = networkInterface;
 
     if (!m_socket.bind(QHostAddress::AnyIPv4, port,
                        QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint))
     {
         Q_EMIT receiverError(tr("Impossibile aprire la porta UDP: %1").arg(m_socket.errorString()));
+        m_authenticationKey.clear();
         return false;
     }
 
@@ -52,6 +56,7 @@ bool WebcamStreamReceiver::start(const QHostAddress& groupAddress,
     {
         const QString error = m_socket.errorString();
         m_socket.close();
+        m_authenticationKey.clear();
         Q_EMIT receiverError(tr("Impossibile entrare nel gruppo multicast: %1").arg(error));
         return false;
     }
@@ -85,6 +90,7 @@ void WebcamStreamReceiver::stop()
     m_frames.clear();
     m_groupAddress.clear();
     m_sessionId = QUuid();
+    m_authenticationKey.clear();
     m_networkInterface = {};
     m_clock.invalidate();
 }
@@ -112,7 +118,8 @@ void WebcamStreamReceiver::readPendingDatagrams()
         QByteArray payload;
 
         if (!datagram.isValid() ||
-            !WebcamStreamProtocol::parseDatagram(datagram.data(), &header, &payload) ||
+            !WebcamStreamProtocol::parseDatagram(
+                datagram.data(), m_authenticationKey, &header, &payload) ||
             header.sessionId != m_sessionId ||
             header.packetCount > MaxPacketsPerFrame)
         {
