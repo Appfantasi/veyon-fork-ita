@@ -61,7 +61,7 @@ public:
                               const FeatureMessage& message) override;
 
 private:
-    void sendReceiverStart(const ComputerControlInterfaceList& interfaces);
+    bool sendReceiverStart(const ComputerControlInterfaceList& interfaces);
     void sendReceiverStop(const ComputerControlInterfaceList& interfaces);
 
     const Feature m_webcamFeature;
