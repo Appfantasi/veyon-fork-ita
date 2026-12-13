@@ -254,11 +254,11 @@ WebcamPlugin::~WebcamPlugin()
     }
 }
 
-void WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfaces)
+bool WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfaces)
 {
     if (interfaces.isEmpty())
     {
-        return;
+        return false;
     }
 
     m_activeSessionId = QUuid::createUuid();
@@ -270,7 +270,7 @@ void WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfa
     {
         m_activeSessionId = QUuid();
         m_activeAuthenticationKey.clear();
-        return;
+        return false;
     }
 
     FeatureMessage message(m_webcamFeature.uid(), WebcamCommand::StartReceiver);
@@ -280,6 +280,7 @@ void WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfa
     message.addArgument(WebcamArgument::AuthenticationKey, m_activeAuthenticationKey);
     sendFeatureMessage(message, interfaces);
     m_activeReceiverInterfaces = interfaces;
+    return true;
 }
 
 void WebcamPlugin::sendReceiverStop(const ComputerControlInterfaceList& interfaces)
@@ -308,7 +309,10 @@ bool WebcamPlugin::controlFeature(Feature::Uid featureUid,
 
     if (operation == Operation::Start)
     {
-        sendReceiverStart(computerControlInterfaces);
+        if (!sendReceiverStart(computerControlInterfaces))
+        {
+            return false;
+        }
 
         if (!m_dialog)
         {
