@@ -231,17 +231,23 @@ WebcamPlugin::WebcamPlugin(QObject* parent) :
         tr("Webcam docente"), {},
         tr("Predispone la ricezione multicast autenticata sui computer selezionati; trasmissione video in sviluppo.")),
     m_features({m_webcamFeature}),
-    m_receiver()
+    m_receiver(),
+    m_sender()
 {
     connect(&m_receiver, &WebcamStreamReceiver::receiverError, this,
         [](const QString& message) {
             qWarning().noquote() << "Veyon Plus webcam receiver:" << message;
+        });
+    connect(&m_sender, &WebcamStreamSender::senderError, this,
+        [](const QString& message) {
+            qWarning().noquote() << "Veyon Plus webcam sender:" << message;
         });
 }
 
 WebcamPlugin::~WebcamPlugin()
 {
     m_receiver.stop();
+    m_sender.stop();
     if (m_dialog)
     {
         delete m_dialog;
@@ -258,6 +264,15 @@ void WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfa
     m_activeSessionId = QUuid::createUuid();
     m_activeAuthenticationKey = createAuthenticationKey();
 
+    if (!m_sender.start(QHostAddress(QString::fromLatin1(WebcamMulticastGroup)),
+                        WebcamMulticastPort, m_activeSessionId,
+                        m_activeAuthenticationKey))
+    {
+        m_activeSessionId = QUuid();
+        m_activeAuthenticationKey.clear();
+        return;
+    }
+
     FeatureMessage message(m_webcamFeature.uid(), WebcamCommand::StartReceiver);
     message.addArgument(WebcamArgument::GroupAddress, QString::fromLatin1(WebcamMulticastGroup));
     message.addArgument(WebcamArgument::Port, WebcamMulticastPort);
@@ -269,6 +284,7 @@ void WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfa
 
 void WebcamPlugin::sendReceiverStop(const ComputerControlInterfaceList& interfaces)
 {
+    m_sender.stop();
     if (interfaces.isEmpty())
     {
         return;
