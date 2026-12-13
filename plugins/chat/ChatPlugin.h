@@ -1,6 +1,8 @@
 #pragma once
 
 #include "FeatureProviderInterface.h"
+#include <QPointer>
+#include <QQueue>
 #include <QVariantMap>
 
 class ChatMasterDialog;
@@ -37,9 +39,18 @@ public:
 	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
 						const ComputerControlInterfaceList& computerControlInterfaces) override;
 
+	bool handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+							  const FeatureMessage& message) override;
+
 	bool handleFeatureMessage(VeyonServerInterface& server,
 							  const MessageContext& messageContext,
 							  const FeatureMessage& message) override;
+
+	bool handleFeatureMessageFromWorker(VeyonServerInterface& server,
+										const FeatureMessage& message) override;
+
+	void sendAsyncFeatureMessages(VeyonServerInterface& server,
+								  const MessageContext& messageContext) override;
 
 	bool handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message) override;
 
@@ -56,4 +67,9 @@ private:
 	ChatStudentDialog* m_studentDialog = nullptr;
 	VeyonWorkerInterface* m_worker = nullptr;
 	QUdpSocket* m_udpSocket = nullptr;
+
+	// Server-side routing: keep student replies on the same authenticated
+	// Master connection that opened the chat on this computer.
+	QPointer<QObject> m_masterConnection;
+	QQueue<FeatureMessage> m_pendingStudentMessages;
 };
