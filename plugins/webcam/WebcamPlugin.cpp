@@ -1,4 +1,5 @@
 #include "WebcamPlugin.h"
+#include "WebcamH264Encoder.h"
 #include "WebcamStreamProtocol.h"
 #include "VeyonWorkerInterface.h"
 #include "VeyonServerInterface.h"
@@ -47,8 +48,10 @@ QByteArray createAuthenticationKey()
 class WebcamPreviewDialog final : public QDialog
 {
 public:
-    explicit WebcamPreviewDialog(QWidget* parent = nullptr) :
+    explicit WebcamPreviewDialog(WebcamStreamSender* sender, QWidget* parent = nullptr) :
         QDialog(parent),
+        m_sender(sender),
+        m_encoder(),
         m_cameraSelector(new QComboBox(this)),
         m_preview(new QLabel(tr("Seleziona una webcam e premi Avvia anteprima."), this)),
         m_startButton(new QPushButton(tr("Avvia anteprima"), this)),
@@ -91,8 +94,20 @@ public:
         }
         else
         {
-            m_status->setText(tr("Anteprima locale. Ricevitori predisposti; codifica e trasmissione video non ancora attive."));
+            m_status->setText(tr("Pronto. Avvia la webcam per codificare H.264 e trasmettere in multicast ai PC selezionati."));
         }
+
+        connect(&m_encoder, &WebcamH264Encoder::encodedAccessUnit, this,
+            [this](const QByteArray& accessUnit, bool keyFrame) {
+                if (m_sender && m_sender->isRunning())
+                {
+                    m_sender->sendAccessUnit(accessUnit, keyFrame);
+                }
+            });
+        connect(&m_encoder, &WebcamH264Encoder::encoderError, this,
+            [this](const QString& message) {
+                m_status->setText(message);
+            });
 
         connect(m_startButton, &QPushButton::clicked, this, [this]() { startCamera(); });
         connect(m_stopButton, &QPushButton::clicked, this, [this]() { stopCamera(); });
@@ -118,6 +133,10 @@ public:
 
                 m_lastFrame = image;
                 updatePreview();
+                if (m_encoder.isRunning())
+                {
+                    m_encoder.encodeFrame(image);
+                }
             });
     }
 
@@ -164,6 +183,13 @@ private:
             return;
         }
 
+        QString encoderError;
+        if (!m_encoder.start(&encoderError))
+        {
+            m_status->setText(encoderError);
+            return;
+        }
+
         m_camera = new QCamera(*cameraIt, this);
         m_camera->setCameraFormat(selectedFormat);
         m_captureSession.setCamera(m_camera);
@@ -178,12 +204,13 @@ private:
         m_camera->start();
         m_startButton->setEnabled(false);
         m_stopButton->setEnabled(true);
-        m_status->setText(tr("Webcam attiva: 1920×1080, fino a %1 fps. Anteprima locale; invio multicast in sviluppo.")
+        m_status->setText(tr("Webcam attiva: 1920×1080, fino a %1 fps. H.264 a 6 Mbit/s, multicast UDP attivo.")
             .arg(selectedFormat.maxFrameRate(), 0, 'f', 1));
     }
 
     void stopCamera()
     {
+        m_encoder.stop();
         if (m_camera)
         {
             m_camera->stop();
@@ -210,6 +237,8 @@ private:
             m_preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
     }
 
+    WebcamStreamSender* m_sender;
+    WebcamH264Encoder m_encoder;
     QComboBox* m_cameraSelector;
     QLabel* m_preview;
     QPushButton* m_startButton;
@@ -316,7 +345,7 @@ bool WebcamPlugin::controlFeature(Feature::Uid featureUid,
 
         if (!m_dialog)
         {
-            m_dialog = new WebcamPreviewDialog();
+            m_dialog = new WebcamPreviewDialog(&m_sender);
             m_dialog->setAttribute(Qt::WA_DeleteOnClose);
             connect(m_dialog, &QDialog::finished, this, [this]() {
                 sendReceiverStop(m_activeReceiverInterfaces);
