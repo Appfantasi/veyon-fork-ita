@@ -1,0 +1,200 @@
+#include "WebcamStreamReceiver.h"
+
+#include <QElapsedTimer>
+#include <QNetworkDatagram>
+
+WebcamStreamReceiver::WebcamStreamReceiver(QObject* parent) :
+    QObject(parent),
+    m_socket(this),
+    m_expiryTimer(this)
+{
+    connect(&m_socket, &QUdpSocket::readyRead,
+            this, &WebcamStreamReceiver::readPendingDatagrams);
+    connect(&m_expiryTimer, &QTimer::timeout,
+            this, &WebcamStreamReceiver::discardExpiredFrames);
+    m_expiryTimer.setInterval(100);
+}
+
+bool WebcamStreamReceiver::start(const QHostAddress& groupAddress,
+                                 quint16 port,
+                                 const QUuid& sessionId,
+                                 const QNetworkInterface& networkInterface)
+{
+    stop();
+
+    if (groupAddress.protocol() != QAbstractSocket::IPv4Protocol ||
+        !groupAddress.isMulticast() ||
+        port == 0 ||
+        sessionId.isNull())
+    {
+        emit receiverError(tr("Parametri multicast o identificativo sessione non validi."));
+        return false;
+    }
+
+    m_groupAddress = groupAddress;
+    m_sessionId = sessionId;
+    m_networkInterface = networkInterface;
+
+    if (!m_socket.bind(QHostAddress::AnyIPv4, port,
+                       QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint))
+    {
+        emit receiverError(tr("Impossibile aprire la porta UDP: %1").arg(m_socket.errorString()));
+        return false;
+    }
+
+    const bool joined = m_networkInterface.isValid()
+        ? m_socket.joinMulticastGroup(m_groupAddress, m_networkInterface)
+        : m_socket.joinMulticastGroup(m_groupAddress);
+
+    if (!joined)
+    {
+        const QString error = m_socket.errorString();
+        m_socket.close();
+        emit receiverError(tr("Impossibile entrare nel gruppo multicast: %1").arg(error));
+        return false;
+    }
+
+    m_frames.clear();
+    m_clockMs = 0;
+    m_expiryTimer.start();
+    return true;
+}
+
+void WebcamStreamReceiver::stop()
+{
+    m_expiryTimer.stop();
+
+    if (m_socket.state() == QAbstractSocket::BoundState)
+    {
+        if (m_groupAddress.isMulticast())
+        {
+            if (m_networkInterface.isValid())
+            {
+                m_socket.leaveMulticastGroup(m_groupAddress, m_networkInterface);
+            }
+            else
+            {
+                m_socket.leaveMulticastGroup(m_groupAddress);
+            }
+        }
+        m_socket.close();
+    }
+
+    m_frames.clear();
+    m_groupAddress.clear();
+    m_sessionId = {};
+    m_networkInterface = {};
+}
+
+bool WebcamStreamReceiver::isRunning() const
+{
+    return m_socket.state() == QAbstractSocket::BoundState &&
+           m_expiryTimer.isActive();
+}
+
+void WebcamStreamReceiver::readPendingDatagrams()
+{
+    while (m_socket.hasPendingDatagrams())
+    {
+        const qint64 pendingSize = m_socket.pendingDatagramSize();
+        if (pendingSize <= 0 || pendingSize > WebcamStreamProtocol::MaxDatagramSize)
+        {
+            m_socket.receiveDatagram();
+            continue;
+        }
+
+        const QNetworkDatagram datagram = m_socket.receiveDatagram();
+        WebcamStreamProtocol::PacketHeader header;
+        QByteArray payload;
+
+        if (!datagram.isValid() ||
+            !WebcamStreamProtocol::parseDatagram(datagram.data(), &header, &payload) ||
+            header.sessionId != m_sessionId ||
+            header.packetCount > MaxPacketsPerFrame)
+        {
+            continue;
+        }
+
+        auto it = m_frames.find(header.frameSequence);
+        if (it == m_frames.end())
+        {
+            if (m_frames.size() >= MaxIncompleteFrames)
+            {
+                auto oldest = m_frames.begin();
+                for (auto candidate = m_frames.begin(); candidate != m_frames.end(); ++candidate)
+                {
+                    if (candidate->lastUpdateMs < oldest->lastUpdateMs)
+                    {
+                        oldest = candidate;
+                    }
+                }
+                m_frames.erase(oldest);
+            }
+
+            FrameBuffer frame;
+            frame.expectedPackets = header.packetCount;
+            frame.timestampUsec = header.timestampUsec;
+            frame.flags = header.flags;
+            frame.packets.resize(header.packetCount);
+            frame.lastUpdateMs = m_clockMs;
+            it = m_frames.insert(header.frameSequence, std::move(frame));
+        }
+
+        FrameBuffer& frame = it.value();
+        if (frame.expectedPackets != header.packetCount ||
+            frame.timestampUsec != header.timestampUsec ||
+            frame.flags != header.flags)
+        {
+            m_frames.erase(it);
+            continue;
+        }
+
+        if (!frame.packets.at(header.packetIndex).isEmpty())
+        {
+            continue;
+        }
+
+        if (frame.totalBytes + payload.size() > MaxFrameSize)
+        {
+            m_frames.erase(it);
+            continue;
+        }
+
+        frame.packets[header.packetIndex] = std::move(payload);
+        frame.totalBytes += frame.packets.at(header.packetIndex).size();
+        ++frame.receivedPackets;
+        frame.lastUpdateMs = m_clockMs;
+
+        if (frame.receivedPackets == frame.expectedPackets)
+        {
+            QByteArray accessUnit;
+            accessUnit.reserve(frame.totalBytes);
+            for (const QByteArray& packet : std::as_const(frame.packets))
+            {
+                accessUnit.append(packet);
+            }
+
+            const quint64 timestamp = frame.timestampUsec;
+            const bool keyFrame = (frame.flags & WebcamStreamProtocol::Flag::KeyFrame) != 0;
+            m_frames.erase(it);
+            emit accessUnitReceived(accessUnit, timestamp, keyFrame);
+        }
+    }
+}
+
+void WebcamStreamReceiver::discardExpiredFrames()
+{
+    m_clockMs += m_expiryTimer.interval();
+
+    for (auto it = m_frames.begin(); it != m_frames.end(); )
+    {
+        if (m_clockMs - it->lastUpdateMs > FrameTimeoutMs)
+        {
+            it = m_frames.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
