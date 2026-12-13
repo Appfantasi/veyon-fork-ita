@@ -1,9 +1,11 @@
 #pragma once
 
 #include <QByteArray>
+#include <QCryptographicHash>
 #include <QDataStream>
 #include <QIODevice>
 #include <QList>
+#include <QMessageAuthenticationCode>
 #include <QUuid>
 
 #include <limits>
@@ -12,14 +14,16 @@
 namespace WebcamStreamProtocol
 {
 
-// The video encoder produces one compressed access unit (for example one H.264
-// frame). Each access unit is fragmented into UDP datagrams below the usual
-// Ethernet MTU, avoiding IP fragmentation on the classroom LAN.
+// Each compressed access unit is fragmented below the usual Ethernet MTU.
+// A truncated HMAC-SHA-256 tag authenticates every complete UDP datagram.
 constexpr quint32 Magic = 0x56504331; // "VPC1"
 constexpr quint8 Version = 1;
 constexpr qsizetype MaxDatagramSize = 1200;
 constexpr qsizetype HeaderSize = 38;
-constexpr qsizetype MaxPayloadSize = MaxDatagramSize - HeaderSize;
+constexpr qsizetype AuthenticationTagSize = 16;
+constexpr qsizetype MaxPayloadSize =
+    MaxDatagramSize - HeaderSize - AuthenticationTagSize;
+constexpr qsizetype AuthenticationKeySize = 32;
 
 enum Flag : quint8
 {
@@ -36,15 +40,25 @@ struct PacketHeader
     quint64 timestampUsec = 0;
 };
 
+inline QByteArray authenticationTag(const QByteArray& message,
+                                    const QByteArray& authenticationKey)
+{
+    return QMessageAuthenticationCode::hash(
+        message, authenticationKey, QCryptographicHash::Sha256)
+        .left(AuthenticationTagSize);
+}
+
 inline QList<QByteArray> fragmentAccessUnit(const QByteArray& accessUnit,
                                              const QUuid& sessionId,
                                              quint32 frameSequence,
                                              quint64 timestampUsec,
-                                             bool keyFrame)
+                                             bool keyFrame,
+                                             const QByteArray& authenticationKey)
 {
     QList<QByteArray> packets;
 
-    if (accessUnit.isEmpty() || sessionId.isNull())
+    if (accessUnit.isEmpty() || sessionId.isNull() ||
+        authenticationKey.size() != AuthenticationKeySize)
     {
         return packets;
     }
@@ -78,6 +92,11 @@ inline QList<QByteArray> fragmentAccessUnit(const QByteArray& accessUnit,
         }
 
         datagram.append(payload);
+        datagram.append(authenticationTag(datagram, authenticationKey));
+        if (datagram.size() > MaxDatagramSize)
+        {
+            return {};
+        }
         packets.append(std::move(datagram));
     }
 
@@ -85,17 +104,36 @@ inline QList<QByteArray> fragmentAccessUnit(const QByteArray& accessUnit,
 }
 
 inline bool parseDatagram(const QByteArray& datagram,
+                          const QByteArray& authenticationKey,
                           PacketHeader* header,
                           QByteArray* payload)
 {
     if (!header || !payload ||
-        datagram.size() <= HeaderSize ||
+        authenticationKey.size() != AuthenticationKeySize ||
+        datagram.size() <= HeaderSize + AuthenticationTagSize ||
         datagram.size() > MaxDatagramSize)
     {
         return false;
     }
 
-    QDataStream stream(datagram);
+    const qsizetype authenticatedSize = datagram.size() - AuthenticationTagSize;
+    const QByteArray expectedTag =
+        authenticationTag(datagram.left(authenticatedSize), authenticationKey);
+    const QByteArray receivedTag = datagram.right(AuthenticationTagSize);
+
+    // Compare every byte so a mismatch does not reveal the matching prefix.
+    uchar difference = 0;
+    for (qsizetype i = 0; i < AuthenticationTagSize; ++i)
+    {
+        difference |= static_cast<uchar>(expectedTag.at(i)) ^
+                      static_cast<uchar>(receivedTag.at(i));
+    }
+    if (difference != 0)
+    {
+        return false;
+    }
+
+    QDataStream stream(datagram.left(authenticatedSize));
     stream.setByteOrder(QDataStream::LittleEndian);
 
     quint32 magic = 0;
@@ -124,7 +162,7 @@ inline bool parseDatagram(const QByteArray& datagram,
         return false;
     }
 
-    *payload = datagram.mid(HeaderSize);
+    *payload = datagram.mid(HeaderSize, authenticatedSize - HeaderSize);
     return !payload->isEmpty();
 }
 
