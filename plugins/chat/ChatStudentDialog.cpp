@@ -21,8 +21,9 @@ ChatStudentDialog::~ChatStudentDialog()
 
 void ChatStudentDialog::receiveMessage(const QString& msg)
 {
-    QString time = QDateTime::currentDateTime().toString("HH:mm:ss");
-    ui->chatBrowser->append(QStringLiteral("<b>[%1] Öğretmen:</b> %2").arg(time, msg));
+    const QString time = QDateTime::currentDateTime().toString("HH:mm:ss");
+    ui->chatBrowser->append(QStringLiteral("<b>[%1] Docente:</b> %2")
+                                .arg(time.toHtmlEscaped(), msg.toHtmlEscaped()));
     if (!isVisible()) {
         show();
     }
@@ -31,12 +32,13 @@ void ChatStudentDialog::receiveMessage(const QString& msg)
 
 void ChatStudentDialog::onSendClicked()
 {
-    QString msg = ui->messageInput->text().trimmed();
+    const QString msg = ui->messageInput->text().trimmed();
     if (msg.isEmpty()) return;
 
-    QString time = QDateTime::currentDateTime().toString("HH:mm:ss");
-    ui->chatBrowser->append(QStringLiteral("<b>[%1] Sen:</b> %2").arg(time, msg));
-    
+    const QString time = QDateTime::currentDateTime().toString("HH:mm:ss");
+    ui->chatBrowser->append(QStringLiteral("<b>[%1] Tu:</b> %2")
+                                .arg(time.toHtmlEscaped(), msg.toHtmlEscaped()));
+
     m_plugin->sendStudentMessage(msg);
     ui->messageInput->clear();
 }
