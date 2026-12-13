@@ -2,6 +2,7 @@
 
 #include "WebcamStreamProtocol.h"
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QHostAddress>
 #include <QNetworkInterface>
@@ -52,9 +53,9 @@ private:
 
     QUdpSocket m_socket;
     QTimer m_expiryTimer;
+    QElapsedTimer m_clock;
     QHostAddress m_groupAddress;
     QUuid m_sessionId;
     QNetworkInterface m_networkInterface;
     QHash<quint32, FrameBuffer> m_frames;
-    qint64 m_clockMs = 0;
 };
