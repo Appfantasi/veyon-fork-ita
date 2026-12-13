@@ -31,7 +31,7 @@ public:
 		m_stopButton(new QPushButton(tr("Ferma"), this)),
 		m_status(new QLabel(this)),
 		m_videoSink(new QVideoSink(this)),
-		m_captureSession(this)
+		m_captureSession()
 	{
 		setWindowTitle(tr("Veyon Plus - Webcam docente"));
 		resize(960, 620);
