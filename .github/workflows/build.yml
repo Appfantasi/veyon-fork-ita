@@ -87,7 +87,7 @@ jobs:
         run: .ci/windows/build.sh x86_64
 
       - name: Upload Windows x64 build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: veyon-plus-windows-x64
           path: veyon-*win*
