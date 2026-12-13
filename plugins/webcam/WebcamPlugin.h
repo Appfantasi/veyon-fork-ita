@@ -18,7 +18,8 @@ enum class WebcamArgument
 {
     GroupAddress = 0,
     Port = 1,
-    SessionId = 2
+    SessionId = 2,
+    AuthenticationKey = 3
 };
 
 class WebcamPlugin final : public QObject,
@@ -66,5 +67,7 @@ private:
     const FeatureList m_features;
     QPointer<QDialog> m_dialog;
     ComputerControlInterfaceList m_activeReceiverInterfaces;
+    QUuid m_activeSessionId;
+    QByteArray m_activeAuthenticationKey;
     WebcamStreamReceiver m_receiver;
 };
