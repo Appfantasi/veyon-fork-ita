@@ -20,6 +20,7 @@ public:
     bool start(const QHostAddress& groupAddress,
                quint16 port,
                const QUuid& sessionId,
+               const QByteArray& authenticationKey,
                const QNetworkInterface& networkInterface = {});
     void stop();
     bool isRunning() const;
@@ -56,6 +57,7 @@ private:
     QElapsedTimer m_clock;
     QHostAddress m_groupAddress;
     QUuid m_sessionId;
+    QByteArray m_authenticationKey;
     QNetworkInterface m_networkInterface;
     QHash<quint32, FrameBuffer> m_frames;
 };
