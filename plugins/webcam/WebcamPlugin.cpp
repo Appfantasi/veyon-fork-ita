@@ -210,7 +210,7 @@ private:
 WebcamPlugin::WebcamPlugin(QObject* parent) :
     QObject(parent),
     m_webcamFeature(QStringLiteral("TeacherWebcam"),
-        Feature::Flag::Action | Feature::Flag::Master | Feature::Flag::Worker,
+        Feature::Flag::Action | Feature::Flag::AllComponents,
         uid(), Feature::Uid(),
         tr("Webcam docente"), {},
         tr("Predispone la ricezione multicast sui computer selezionati; trasmissione video in sviluppo.")),
@@ -341,10 +341,19 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
     if (command == WebcamCommand::StartReceiver)
     {
         const QHostAddress groupAddress(message.argument(WebcamArgument::GroupAddress).toString());
-        const quint16 port = message.argument(WebcamArgument::Port).toUInt();
+        bool portOk = false;
+        const uint portValue = message.argument(WebcamArgument::Port).toUInt(&portOk);
         const QUuid sessionId(message.argument(WebcamArgument::SessionId).toString());
 
-        m_receiver.start(groupAddress, port, sessionId);
+        if (!portOk || portValue == 0 || portValue > 65535 ||
+            groupAddress.protocol() != QAbstractSocket::IPv4Protocol ||
+            !groupAddress.isMulticast() || sessionId.isNull())
+        {
+            qWarning() << "Veyon Plus webcam receiver rejected invalid start parameters";
+            return true;
+        }
+
+        m_receiver.start(groupAddress, static_cast<quint16>(portValue), sessionId);
         return true;
     }
 
