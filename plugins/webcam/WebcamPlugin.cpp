@@ -279,6 +279,10 @@ bool WebcamPlugin::controlFeature(Feature::Uid featureUid,
         {
             m_dialog = new WebcamPreviewDialog();
             m_dialog->setAttribute(Qt::WA_DeleteOnClose);
+            connect(m_dialog, &QDialog::finished, this, [this]() {
+                sendReceiverStop(m_activeReceiverInterfaces);
+                m_activeReceiverInterfaces.clear();
+            });
             connect(m_dialog, &QObject::destroyed, this, [this]() { m_dialog = nullptr; });
         }
         m_dialog->show();
