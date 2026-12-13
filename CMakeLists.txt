@@ -154,6 +154,7 @@ if(WITH_QT6)
 		Concurrent
 		Gui
 		Widgets
+		Multimedia
 		Network
 		REQUIRED)
 	if(WITH_TRANSLATIONS)
