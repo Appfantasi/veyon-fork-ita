@@ -18,7 +18,7 @@ namespace WebcamStreamProtocol
 constexpr quint32 Magic = 0x56504331; // "VPC1"
 constexpr quint8 Version = 1;
 constexpr qsizetype MaxDatagramSize = 1200;
-constexpr qsizetype HeaderSize = 44;
+constexpr qsizetype HeaderSize = 38;
 constexpr qsizetype MaxPayloadSize = MaxDatagramSize - HeaderSize;
 
 enum Flag : quint8
@@ -64,9 +64,13 @@ inline QList<QByteArray> fragmentAccessUnit(const QByteArray& accessUnit,
         QByteArray datagram;
         QDataStream stream(&datagram, QIODevice::WriteOnly);
         stream.setByteOrder(QDataStream::LittleEndian);
-        stream << Magic << Version << flags << sessionId.toRfc4122()
-               << frameSequence << quint16(index) << quint16(count)
-               << timestampUsec;
+        const QByteArray sessionBytes = sessionId.toRfc4122();
+        stream << Magic << Version << flags;
+        if (stream.writeRawData(sessionBytes.constData(), sessionBytes.size()) != sessionBytes.size())
+        {
+            return {};
+        }
+        stream << frameSequence << quint16(index) << quint16(count) << timestampUsec;
 
         if (stream.status() != QDataStream::Ok || datagram.size() != HeaderSize)
         {
@@ -96,15 +100,18 @@ inline bool parseDatagram(const QByteArray& datagram,
 
     quint32 magic = 0;
     quint8 version = 0;
-    QByteArray sessionBytes;
-    stream >> magic >> version >> header->flags >> sessionBytes
-           >> header->frameSequence >> header->packetIndex
+    QByteArray sessionBytes(16, Qt::Uninitialized);
+    stream >> magic >> version >> header->flags;
+    if (stream.readRawData(sessionBytes.data(), sessionBytes.size()) != sessionBytes.size())
+    {
+        return false;
+    }
+    stream >> header->frameSequence >> header->packetIndex
            >> header->packetCount >> header->timestampUsec;
 
     if (stream.status() != QDataStream::Ok ||
         magic != Magic ||
         version != Version ||
-        sessionBytes.size() != 16 ||
         header->packetCount == 0 ||
         header->packetIndex >= header->packetCount)
     {
