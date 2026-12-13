@@ -1,6 +1,5 @@
 #include "WebcamStreamReceiver.h"
 
-#include <QElapsedTimer>
 #include <QNetworkDatagram>
 
 #include <utility>
@@ -8,7 +7,8 @@
 WebcamStreamReceiver::WebcamStreamReceiver(QObject* parent) :
     QObject(parent),
     m_socket(),
-    m_expiryTimer()
+    m_expiryTimer(),
+    m_clock()
 {
     connect(&m_socket, &QUdpSocket::readyRead,
             this, &WebcamStreamReceiver::readPendingDatagrams);
@@ -57,7 +57,7 @@ bool WebcamStreamReceiver::start(const QHostAddress& groupAddress,
     }
 
     m_frames.clear();
-    m_clockMs = 0;
+    m_clock.start();
     m_expiryTimer.start();
     return true;
 }
@@ -86,12 +86,14 @@ void WebcamStreamReceiver::stop()
     m_groupAddress.clear();
     m_sessionId = QUuid();
     m_networkInterface = {};
+    m_clock.invalidate();
 }
 
 bool WebcamStreamReceiver::isRunning() const
 {
     return m_socket.state() == QAbstractSocket::BoundState &&
-           m_expiryTimer.isActive();
+           m_expiryTimer.isActive() &&
+           m_clock.isValid();
 }
 
 void WebcamStreamReceiver::readPendingDatagrams()
@@ -117,6 +119,7 @@ void WebcamStreamReceiver::readPendingDatagrams()
             continue;
         }
 
+        const qint64 nowMs = m_clock.elapsed();
         auto it = m_frames.find(header.frameSequence);
         if (it == m_frames.end())
         {
@@ -138,7 +141,7 @@ void WebcamStreamReceiver::readPendingDatagrams()
             frame.timestampUsec = header.timestampUsec;
             frame.flags = header.flags;
             frame.packets.resize(header.packetCount);
-            frame.lastUpdateMs = m_clockMs;
+            frame.lastUpdateMs = nowMs;
             it = m_frames.insert(header.frameSequence, std::move(frame));
         }
 
@@ -165,7 +168,7 @@ void WebcamStreamReceiver::readPendingDatagrams()
         frame.packets[header.packetIndex] = std::move(payload);
         frame.totalBytes += frame.packets.at(header.packetIndex).size();
         ++frame.receivedPackets;
-        frame.lastUpdateMs = m_clockMs;
+        frame.lastUpdateMs = nowMs;
 
         if (frame.receivedPackets == frame.expectedPackets)
         {
@@ -186,11 +189,15 @@ void WebcamStreamReceiver::readPendingDatagrams()
 
 void WebcamStreamReceiver::discardExpiredFrames()
 {
-    m_clockMs += m_expiryTimer.interval();
+    if (!m_clock.isValid())
+    {
+        return;
+    }
 
+    const qint64 nowMs = m_clock.elapsed();
     for (auto it = m_frames.begin(); it != m_frames.end(); )
     {
-        if (m_clockMs - it->lastUpdateMs > FrameTimeoutMs)
+        if (nowMs - it->lastUpdateMs > FrameTimeoutMs)
         {
             it = m_frames.erase(it);
         }
