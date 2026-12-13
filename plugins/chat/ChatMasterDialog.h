@@ -13,6 +13,7 @@ public:
     ~ChatMasterDialog() override;
 
     void receiveMessage(const QString& from, const QString& msg);
+    void setTargetInterfaces(const ComputerControlInterfaceList& interfaces);
 
 private Q_SLOTS:
     void onSendClicked();
