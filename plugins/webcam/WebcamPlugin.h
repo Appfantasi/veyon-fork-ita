@@ -2,6 +2,7 @@
 
 #include "FeatureProviderInterface.h"
 #include "WebcamStreamReceiver.h"
+#include "WebcamStreamSender.h"
 
 #include <QPointer>
 
@@ -70,4 +71,5 @@ private:
     QUuid m_activeSessionId;
     QByteArray m_activeAuthenticationKey;
     WebcamStreamReceiver m_receiver;
+    WebcamStreamSender m_sender;
 };
