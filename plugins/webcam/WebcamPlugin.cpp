@@ -1,4 +1,5 @@
 #include "WebcamPlugin.h"
+#include "WebcamStreamProtocol.h"
 
 #include <QCamera>
 #include <QCameraDevice>
