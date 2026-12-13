@@ -16,6 +16,7 @@
 #include <QMediaDevices>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QVideoFrame>
 #include <QVideoSink>
 #include <QVBoxLayout>
@@ -27,6 +28,21 @@ namespace
 
 constexpr auto WebcamMulticastGroup = "239.192.0.1";
 constexpr quint16 WebcamMulticastPort = 50000;
+
+QByteArray createAuthenticationKey()
+{
+    QByteArray key;
+    key.reserve(WebcamStreamProtocol::AuthenticationKeySize);
+    for (int i = 0; i < WebcamStreamProtocol::AuthenticationKeySize / 4; ++i)
+    {
+        const quint32 value = QRandomGenerator::system()->generate();
+        for (int byte = 0; byte < 4; ++byte)
+        {
+            key.append(static_cast<char>((value >> (byte * 8)) & 0xff));
+        }
+    }
+    return key;
+}
 
 class WebcamPreviewDialog final : public QDialog
 {
@@ -75,7 +91,7 @@ public:
         }
         else
         {
-            m_status->setText(tr("Anteprima locale. I ricevitori dei PC selezionati sono predisposti; la trasmissione video non è ancora attiva."));
+            m_status->setText(tr("Anteprima locale. Ricevitori predisposti; codifica e trasmissione video non ancora attive."));
         }
 
         connect(m_startButton, &QPushButton::clicked, this, [this]() { startCamera(); });
@@ -162,7 +178,7 @@ private:
         m_camera->start();
         m_startButton->setEnabled(false);
         m_stopButton->setEnabled(true);
-        m_status->setText(tr("Webcam attiva: 1920×1080, fino a %1 fps. Solo anteprima locale; codifica e invio multicast in sviluppo.")
+        m_status->setText(tr("Webcam attiva: 1920×1080, fino a %1 fps. Anteprima locale; invio multicast in sviluppo.")
             .arg(selectedFormat.maxFrameRate(), 0, 'f', 1));
     }
 
@@ -213,7 +229,7 @@ WebcamPlugin::WebcamPlugin(QObject* parent) :
         Feature::Flag::Action | Feature::Flag::AllComponents,
         uid(), Feature::Uid(),
         tr("Webcam docente"), {},
-        tr("Predispone la ricezione multicast sui computer selezionati; trasmissione video in sviluppo.")),
+        tr("Predispone la ricezione multicast autenticata sui computer selezionati; trasmissione video in sviluppo.")),
     m_features({m_webcamFeature}),
     m_receiver()
 {
@@ -239,11 +255,14 @@ void WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfa
         return;
     }
 
-    const QUuid sessionId = QUuid::createUuid();
+    m_activeSessionId = QUuid::createUuid();
+    m_activeAuthenticationKey = createAuthenticationKey();
+
     FeatureMessage message(m_webcamFeature.uid(), WebcamCommand::StartReceiver);
     message.addArgument(WebcamArgument::GroupAddress, QString::fromLatin1(WebcamMulticastGroup));
     message.addArgument(WebcamArgument::Port, WebcamMulticastPort);
-    message.addArgument(WebcamArgument::SessionId, sessionId.toString(QUuid::WithoutBraces));
+    message.addArgument(WebcamArgument::SessionId, m_activeSessionId.toString(QUuid::WithoutBraces));
+    message.addArgument(WebcamArgument::AuthenticationKey, m_activeAuthenticationKey);
     sendFeatureMessage(message, interfaces);
     m_activeReceiverInterfaces = interfaces;
 }
@@ -282,6 +301,8 @@ bool WebcamPlugin::controlFeature(Feature::Uid featureUid,
             connect(m_dialog, &QDialog::finished, this, [this]() {
                 sendReceiverStop(m_activeReceiverInterfaces);
                 m_activeReceiverInterfaces.clear();
+                m_activeSessionId = QUuid();
+                m_activeAuthenticationKey.clear();
             });
             connect(m_dialog, &QObject::destroyed, this, [this]() { m_dialog = nullptr; });
         }
@@ -296,6 +317,8 @@ bool WebcamPlugin::controlFeature(Feature::Uid featureUid,
         sendReceiverStop(m_activeReceiverInterfaces.isEmpty()
             ? computerControlInterfaces : m_activeReceiverInterfaces);
         m_activeReceiverInterfaces.clear();
+        m_activeSessionId = QUuid();
+        m_activeAuthenticationKey.clear();
 
         if (m_dialog)
         {
@@ -327,7 +350,7 @@ bool WebcamPlugin::handleFeatureMessage(VeyonServerInterface& server,
     }
 
     // The Master-to-Server connection is authenticated by Veyon. Forward the
-    // command only to this computer's session Worker, never as UDP control.
+    // session key only through this authenticated control plane, never via UDP.
     server.featureWorkerManager().sendMessageToUnmanagedSessionWorker(message);
     return true;
 }
@@ -348,16 +371,23 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
         bool portOk = false;
         const uint portValue = message.argument(WebcamArgument::Port).toUInt(&portOk);
         const QUuid sessionId(message.argument(WebcamArgument::SessionId).toString());
+        const QByteArray authenticationKey =
+            message.argument(WebcamArgument::AuthenticationKey).toByteArray();
 
         if (!portOk || portValue == 0 || portValue > 65535 ||
             groupAddress.protocol() != QAbstractSocket::IPv4Protocol ||
-            !groupAddress.isMulticast() || sessionId.isNull())
+            !groupAddress.isMulticast() || sessionId.isNull() ||
+            authenticationKey.size() != WebcamStreamProtocol::AuthenticationKeySize)
         {
             qWarning() << "Veyon Plus webcam receiver rejected invalid start parameters";
             return true;
         }
 
-        m_receiver.start(groupAddress, static_cast<quint16>(portValue), sessionId);
+        if (!m_receiver.start(groupAddress, static_cast<quint16>(portValue),
+                              sessionId, authenticationKey))
+        {
+            qWarning() << "Veyon Plus webcam receiver could not be started";
+        }
         return true;
     }
 
