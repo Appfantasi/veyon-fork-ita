@@ -1,6 +1,8 @@
 #include "WebcamPlugin.h"
 #include "WebcamStreamProtocol.h"
 #include "VeyonWorkerInterface.h"
+#include "VeyonServerInterface.h"
+#include "FeatureWorkerManager.h"
 
 #include <QCamera>
 #include <QCameraDevice>
@@ -302,9 +304,34 @@ bool WebcamPlugin::controlFeature(Feature::Uid featureUid,
     return false;
 }
 
+bool WebcamPlugin::handleFeatureMessage(VeyonServerInterface& server,
+                                        const MessageContext& messageContext,
+                                        const FeatureMessage& message)
+{
+    Q_UNUSED(messageContext);
+
+    if (message.featureUid() != m_webcamFeature.uid())
+    {
+        return false;
+    }
+
+    const auto command = message.command<WebcamCommand>();
+    if (command != WebcamCommand::StartReceiver &&
+        command != WebcamCommand::StopReceiver)
+    {
+        return false;
+    }
+
+    // The Master-to-Server connection is authenticated by Veyon. Forward the
+    // command only to this computer's session Worker, never as UDP control.
+    server.featureWorkerManager().sendMessageToUnmanagedSessionWorker(message);
+    return true;
+}
+
 bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
                                         const FeatureMessage& message)
 {
+    Q_UNUSED(worker);
     if (message.featureUid() != m_webcamFeature.uid())
     {
         return false;
@@ -317,14 +344,7 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
         const quint16 port = message.argument(WebcamArgument::Port).toUInt();
         const QUuid sessionId(message.argument(WebcamArgument::SessionId).toString());
 
-        if (!m_receiver.start(groupAddress, port, sessionId))
-        {
-            FeatureMessage reply(m_webcamFeature.uid(), WebcamCommand::StopReceiver);
-            reply.addArgument(WebcamArgument::SessionId, sessionId.toString(QUuid::WithoutBraces));
-            worker.sendFeatureMessageReply(reply);
-            return true;
-        }
-
+        m_receiver.start(groupAddress, port, sessionId);
         return true;
     }
 
