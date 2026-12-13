@@ -34,17 +34,12 @@ void ChatPlugin::processPendingDatagrams()
 		datagram.resize(m_udpSocket->pendingDatagramSize());
 		QHostAddress sender;
 		m_udpSocket->readDatagram(datagram.data(), datagram.size(), &sender);
-		
-		QString data = QString::fromUtf8(datagram);
+
+		const QString data = QString::fromUtf8(datagram);
 		if (data.startsWith(QStringLiteral("HAND:"))) {
-			QString host = data.section(QStringLiteral(":"), 1);
-			QMessageBox::information(nullptr, tr("El Kaldırma"), tr("%1 (%2) adlı öğrenci soru sormak istiyor!").arg(host, sender.toString()));
-		} else if (data.startsWith(QStringLiteral("CHAT:"))) {
-			QString host = data.section(QStringLiteral(":"), 1, 1);
-			QString msg = data.section(QStringLiteral(":"), 2);
-			if (m_masterDialog) {
-				m_masterDialog->receiveMessage(host, msg);
-			}
+			const QString host = data.section(QStringLiteral(":"), 1);
+			QMessageBox::information(nullptr, tr("El Kaldırma"),
+								 tr("%1 (%2) adlı öğrenci soru sormak istiyor!").arg(host, sender.toString()));
 		}
 	}
 }
@@ -58,36 +53,84 @@ bool ChatPlugin::controlFeature(Feature::Uid featureUid, Operation operation, co
 	if (operation == Operation::Start) {
 		if (!m_masterDialog) {
 			m_masterDialog = new ChatMasterDialog(this, computerControlInterfaces);
-			m_masterDialog->show();
 		} else {
-			m_masterDialog->activateWindow();
+			m_masterDialog->setTargetInterfaces(computerControlInterfaces);
 		}
-		
-		// Bilgisayarlara Chat penceresini açmaları için komut gönder
+		m_masterDialog->show();
+		m_masterDialog->activateWindow();
+
+		// Open the chat only on the computers currently selected in Veyon Master.
 		sendFeatureMessage(FeatureMessage{featureUid, FeatureCommand::OpenChat}, computerControlInterfaces);
 		return true;
 	}
 	return false;
 }
 
+bool ChatPlugin::handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
+									  const FeatureMessage& message)
+{
+	if (message.featureUid() != m_chatFeature.uid() ||
+		message.command<ChatCommand>() != ChatCommand::StudentMessage ||
+		computerControlInterface.isNull()) {
+		return false;
+	}
+
+	if (m_masterDialog) {
+		const QString msg = message.argument(ChatArgument::Message).toString();
+		m_masterDialog->receiveMessage(computerControlInterface->computerName(), msg);
+	}
+	return true;
+}
+
 bool ChatPlugin::handleFeatureMessage(VeyonServerInterface& server,
 									  const MessageContext& messageContext,
 									  const FeatureMessage& message)
 {
-	Q_UNUSED(messageContext);
 	if (message.featureUid() != m_chatFeature.uid()) return false;
 
-	// Master'dan gelen mesajı Worker'a ilet
+	// Remember the authenticated Master connection for this computer. Replies
+	// from the local student worker will be delivered only to this connection.
+	m_masterConnection = messageContext.connection();
 	server.featureWorkerManager().sendMessageToUnmanagedSessionWorker(message);
 	return true;
+}
+
+bool ChatPlugin::handleFeatureMessageFromWorker(VeyonServerInterface& server,
+											const FeatureMessage& message)
+{
+	Q_UNUSED(server);
+	if (message.featureUid() != m_chatFeature.uid() ||
+		message.command<ChatCommand>() != ChatCommand::StudentMessage) {
+		return false;
+	}
+
+	m_pendingStudentMessages.enqueue(message);
+	return true;
+}
+
+void ChatPlugin::sendAsyncFeatureMessages(VeyonServerInterface& server,
+										  const MessageContext& messageContext)
+{
+	if (m_masterConnection.isNull() ||
+		messageContext.connection() != m_masterConnection.data()) {
+		return;
+	}
+
+	while (!m_pendingStudentMessages.isEmpty()) {
+		const FeatureMessage message = m_pendingStudentMessages.head();
+		if (!server.sendFeatureMessageReply(messageContext, message)) {
+			break;
+		}
+		m_pendingStudentMessages.dequeue();
+	}
 }
 
 bool ChatPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message)
 {
 	if (message.featureUid() != m_chatFeature.uid()) return false;
-	
+
 	m_worker = &worker;
-	auto cmd = message.command<ChatCommand>();
+	const auto cmd = message.command<ChatCommand>();
 
 	if (cmd == ChatCommand::OpenChat) {
 		if (!m_studentDialog) {
@@ -100,10 +143,8 @@ bool ChatPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const Featur
 	else if (cmd == ChatCommand::MasterMessage) {
 		if (!m_studentDialog) {
 			m_studentDialog = new ChatStudentDialog(this);
-			m_studentDialog->show();
 		}
-		QString txt = message.argument(ChatArgument::Message).toString();
-		m_studentDialog->receiveMessage(txt);
+		m_studentDialog->receiveMessage(message.argument(ChatArgument::Message).toString());
 		return true;
 	}
 
@@ -112,14 +153,19 @@ bool ChatPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const Featur
 
 void ChatPlugin::sendMasterMessage(const QString& msg, const ComputerControlInterfaceList& interfaces)
 {
-	FeatureMessage fmsg(m_chatFeature.uid(), FeatureCommand::MasterMessage);
+	FeatureMessage fmsg(m_chatFeature.uid(), ChatCommand::MasterMessage);
 	fmsg.addArgument(ChatArgument::Message, msg);
 	sendFeatureMessage(fmsg, interfaces);
 }
 
 void ChatPlugin::sendStudentMessage(const QString& msg)
 {
-	QUdpSocket udp;
-	QByteArray data = QStringLiteral("CHAT:%1:%2").arg(QHostInfo::localHostName(), msg).toUtf8();
-	udp.writeDatagram(data, QHostAddress::Broadcast, 11411);
+	if (!m_worker) {
+		return;
+	}
+
+	FeatureMessage reply(m_chatFeature.uid(), ChatCommand::StudentMessage);
+	reply.addArgument(ChatArgument::Message, msg);
+	reply.addArgument(ChatArgument::Sender, QHostInfo::localHostName());
+	m_worker->sendFeatureMessageReply(reply);
 }
