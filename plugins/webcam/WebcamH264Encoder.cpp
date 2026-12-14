@@ -212,7 +212,7 @@ bool WebcamH264Encoder::encodeFrame(const QImage& sourceImage)
         image.constBits(), nullptr, nullptr, nullptr
     };
     const int sourceLinesize[4] = {
-        image.bytesPerLine(), 0, 0, 0
+        static_cast<int>(image.bytesPerLine()), 0, 0, 0
     };
 
     sws_scale(m_scaler, sourceData, sourceLinesize, 0, VideoHeight,
