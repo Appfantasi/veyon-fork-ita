@@ -29,6 +29,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <utility>
 
 namespace
 {
@@ -379,6 +380,10 @@ WebcamPlugin::~WebcamPlugin()
     {
         delete m_dialog;
     }
+    if (m_studentDisplay)
+    {
+        delete m_studentDisplay.data();
+    }
 }
 
 bool WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfaces, int displayMode)
@@ -557,6 +562,7 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
         if (m_studentDisplay)
         {
             m_studentDisplay->close();
+            delete m_studentDisplay.data();
         }
         m_studentDisplay = new WebcamStudentDisplay(displayMode);
         return true;
@@ -574,6 +580,7 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
             if (m_studentDisplay)
             {
                 m_studentDisplay->close();
+                delete m_studentDisplay.data();
                 m_studentDisplay = nullptr;
             }
         }
