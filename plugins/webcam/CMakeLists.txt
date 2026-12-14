@@ -3,12 +3,15 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
     libavcodec
     libavutil
     libswscale
+    opus
 )
 
 set(SOURCES
     WebcamPlugin.cpp
     WebcamH264Encoder.cpp
     WebcamH264Decoder.cpp
+    WebcamOpusEncoder.cpp
+    WebcamOpusDecoder.cpp
     WebcamStreamReceiver.cpp
     WebcamStreamSender.cpp
 )
@@ -19,4 +22,5 @@ target_link_libraries(webcam PRIVATE
     Qt6::Multimedia
     Qt6::Network
     PkgConfig::FFMPEG
+    PkgConfig::OPUS
 )
