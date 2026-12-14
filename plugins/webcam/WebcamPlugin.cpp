@@ -1,5 +1,6 @@
 #include "WebcamPlugin.h"
 #include "WebcamH264Encoder.h"
+#include "WebcamOpusEncoder.h"
 #include "WebcamStreamProtocol.h"
 #include "VeyonWorkerInterface.h"
 #include "VeyonServerInterface.h"
@@ -353,7 +354,7 @@ private:
         }
 
         m_audioSource = new QAudioSource(device, format, this);
-        m_audioSource->setBufferSize(AudioSampleRate * m_audioInputChannels * 2 / 5);
+        m_audioSource->setBufferSize(AudioSampleRate * m_audioInputChannels * 2 / 10);
         m_audioInputDevice = m_audioSource->start();
         if (!m_audioInputDevice)
         {
@@ -536,6 +537,51 @@ WebcamPlugin::~WebcamPlugin()
     }
 }
 
+
+void WebcamPlugin::stopAudioPlayback()
+{
+    if (m_audioSink)
+    {
+        m_audioSink->stop();
+        delete m_audioSink;
+        m_audioSink = nullptr;
+    }
+    m_audioOutputDevice = nullptr;
+}
+
+void WebcamPlugin::playAudioPcm(const QByteArray& pcm)
+{
+    if (!m_audioOutputDevice || pcm.isEmpty() ||
+        pcm.size() % int(sizeof(qint16)) != 0 || !m_audioSink)
+    {
+        return;
+    }
+
+    QByteArray output;
+    if (m_audioOutputChannels == 1)
+    {
+        output = pcm;
+    }
+    else
+    {
+        const qsizetype samples = pcm.size() / int(sizeof(qint16));
+        output.resize(samples * 2 * int(sizeof(qint16)));
+        for (qsizetype i = 0; i < samples; ++i)
+        {
+            const char* source = pcm.constData() + i * int(sizeof(qint16));
+            char* destination = output.data() + i * 2 * int(sizeof(qint16));
+            std::memcpy(destination, source, sizeof(qint16));
+            std::memcpy(destination + sizeof(qint16), source, sizeof(qint16));
+        }
+    }
+
+    // Keep playback latency bounded; do not build an ever-growing queue.
+    if (m_audioSink->bytesFree() >= output.size())
+    {
+        m_audioOutputDevice->write(output);
+    }
+}
+
 bool WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfaces, int displayMode, bool audioEnabled)
 {
     if (interfaces.isEmpty())
@@ -545,6 +591,8 @@ bool WebcamPlugin::sendReceiverStart(const ComputerControlInterfaceList& interfa
 
     m_activeSessionId = QUuid::createUuid();
     m_activeAuthenticationKey = createAuthenticationKey();
+
+    m_audioSender.stop();
 
     if (!m_sender.start(QHostAddress(QString::fromLatin1(WebcamMulticastGroup)),
                         WebcamMulticastPort, m_activeSessionId,
@@ -765,7 +813,7 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
                 {
                     m_audioOutputChannels = outputFormat.channelCount();
                     m_audioSink = new QAudioSink(outputDevice, outputFormat, this);
-                    m_audioSink->setBufferSize(AudioSampleRate * m_audioOutputChannels * 2 / 5);
+                    m_audioSink->setBufferSize(AudioSampleRate * m_audioOutputChannels * 2 / 10);
                     m_audioOutputDevice = m_audioSink->start();
                     if (!m_audioOutputDevice)
                     {
