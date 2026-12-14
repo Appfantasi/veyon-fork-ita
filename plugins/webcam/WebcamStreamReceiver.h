@@ -61,4 +61,7 @@ private:
     QByteArray m_authenticationKey;
     QNetworkInterface m_networkInterface;
     QHash<quint32, FrameBuffer> m_frames;
+    bool m_hasCompletedFrame = false;
+    quint32 m_lastCompletedSequence = 0;
+    quint64 m_lastCompletedTimestampUsec = 0;
 };
