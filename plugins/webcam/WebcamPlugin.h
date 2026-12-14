@@ -70,6 +70,7 @@ private:
     const Feature m_webcamFeature;
     const FeatureList m_features;
     QPointer<QDialog> m_dialog;
+    ComputerControlInterfaceList m_targetInterfaces;
     ComputerControlInterfaceList m_activeReceiverInterfaces;
     QUuid m_activeSessionId;
     QByteArray m_activeAuthenticationKey;
