@@ -43,6 +43,7 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-qt6-base
             mingw-w64-ucrt-x86_64-qt6-multimedia
+            mingw-w64-ucrt-x86_64-qt6-multimedia-ffmpeg
             mingw-w64-ucrt-x86_64-ffmpeg
             mingw-w64-ucrt-x86_64-opus
             mingw-w64-ucrt-x86_64-qt6-5compat
@@ -71,6 +72,7 @@ jobs:
           test -f /ucrt64/bin/libvncserver.dll
           pkg-config --exists opus
           test -f /ucrt64/bin/libopus-0.dll
+          test -f /ucrt64/share/qt6/plugins/multimedia/ffmpegmediaplugin.dll
 
       - name: Build Interception API import library
         run: |
