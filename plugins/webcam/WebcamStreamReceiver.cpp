@@ -62,6 +62,9 @@ bool WebcamStreamReceiver::start(const QHostAddress& groupAddress,
     }
 
     m_frames.clear();
+    m_hasCompletedFrame = false;
+    m_lastCompletedSequence = 0;
+    m_lastCompletedTimestampUsec = 0;
     m_clock.start();
     m_expiryTimer.start();
     return true;
@@ -88,6 +91,9 @@ void WebcamStreamReceiver::stop()
     }
 
     m_frames.clear();
+    m_hasCompletedFrame = false;
+    m_lastCompletedSequence = 0;
+    m_lastCompletedTimestampUsec = 0;
     m_groupAddress.clear();
     m_sessionId = QUuid();
     m_authenticationKey.clear();
@@ -121,9 +127,22 @@ void WebcamStreamReceiver::readPendingDatagrams()
             !WebcamStreamProtocol::parseDatagram(
                 datagram.data(), m_authenticationKey, &header, &payload) ||
             header.sessionId != m_sessionId ||
-            header.packetCount > MaxPacketsPerFrame)
+            header.packetCount > MaxPacketsPerFrame ||
+            (header.flags & ~WebcamStreamProtocol::Flag::KeyFrame) != 0)
         {
             continue;
+        }
+
+        // Reject completed or stale frames. This prevents a captured, correctly
+        // authenticated UDP datagram sequence from being replayed in the session.
+        if (m_hasCompletedFrame)
+        {
+            const quint32 sequenceDelta = header.frameSequence - m_lastCompletedSequence;
+            if (sequenceDelta == 0 || sequenceDelta >= 0x80000000u ||
+                header.timestampUsec <= m_lastCompletedTimestampUsec)
+            {
+                continue;
+            }
         }
 
         const qint64 nowMs = m_clock.elapsed();
@@ -187,8 +206,30 @@ void WebcamStreamReceiver::readPendingDatagrams()
             }
 
             const quint64 timestamp = frame.timestampUsec;
+            const quint32 completedSequence = header.frameSequence;
             const bool keyFrame = (frame.flags & WebcamStreamProtocol::Flag::KeyFrame) != 0;
             m_frames.erase(it);
+
+            m_hasCompletedFrame = true;
+            m_lastCompletedSequence = completedSequence;
+            m_lastCompletedTimestampUsec = timestamp;
+
+            // A later frame may complete before an earlier one when UDP packets
+            // are reordered. Discard any older incomplete frame instead of
+            // displaying stale video after the newer frame.
+            for (auto stale = m_frames.begin(); stale != m_frames.end(); )
+            {
+                const quint32 delta = stale.key() - m_lastCompletedSequence;
+                if (delta == 0 || delta >= 0x80000000u)
+                {
+                    stale = m_frames.erase(stale);
+                }
+                else
+                {
+                    ++stale;
+                }
+            }
+
             Q_EMIT accessUnitReceived(accessUnit, timestamp, keyFrame);
         }
     }
