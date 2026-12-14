@@ -24,6 +24,7 @@ public:
                const QNetworkInterface& networkInterface = {});
     void stop();
     bool isRunning() const;
+    QUuid sessionId() const { return m_sessionId; }
 
 Q_SIGNALS:
     void accessUnitReceived(const QByteArray& accessUnit,
