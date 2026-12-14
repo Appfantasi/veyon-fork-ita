@@ -8,6 +8,7 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
 set(SOURCES
     WebcamPlugin.cpp
     WebcamH264Encoder.cpp
+    WebcamH264Decoder.cpp
     WebcamStreamReceiver.cpp
     WebcamStreamSender.cpp
 )
