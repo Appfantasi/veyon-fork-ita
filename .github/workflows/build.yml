@@ -69,6 +69,8 @@ jobs:
           test -f /ucrt64/bin/libpng16-16.dll
           test -f /ucrt64/bin/libvncclient.dll
           test -f /ucrt64/bin/libvncserver.dll
+          pkg-config --exists opus
+          test -f /ucrt64/bin/libopus-0.dll
 
       - name: Build Interception API import library
         run: |
