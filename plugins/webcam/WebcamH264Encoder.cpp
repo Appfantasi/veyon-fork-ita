@@ -80,14 +80,31 @@ bool WebcamH264Encoder::start(QString* errorMessage)
     m_context->gop_size = VideoFramesPerSecond;
     m_context->max_b_frames = 0;
     m_context->thread_count = 0;
+    m_context->flags |= AV_CODEC_FLAG_LOW_DELAY;
+    m_context->sample_aspect_ratio = AVRational{1, 1};
+    m_context->color_range = AVCOL_RANGE_MPEG;
+    m_context->color_primaries = AVCOL_PRI_BT709;
+    m_context->color_trc = AVCOL_TRC_BT709;
+    m_context->colorspace = AVCOL_SPC_BT709;
 
     if (QString::fromLatin1(codec->name) == QStringLiteral("libx264"))
     {
-        av_opt_set(m_context->priv_data, "preset", "ultrafast", 0);
-        av_opt_set(m_context->priv_data, "tune", "zerolatency", 0);
-        av_opt_set(m_context->priv_data, "profile", "baseline", 0);
-        av_opt_set(m_context->priv_data, "x264-params",
-                   "repeat-headers=1:annexb=1", 0);
+        const int presetResult = av_opt_set(m_context->priv_data, "preset", "ultrafast", 0);
+        const int tuneResult = av_opt_set(m_context->priv_data, "tune", "zerolatency", 0);
+        const int profileResult = av_opt_set(m_context->priv_data, "profile", "baseline", 0);
+        const int paramsResult = av_opt_set(m_context->priv_data, "x264-params",
+                                            "repeat-headers=1:annexb=1", 0);
+        if (presetResult < 0 || tuneResult < 0 || profileResult < 0 || paramsResult < 0)
+        {
+            const QString message = tr("Impossibile configurare i parametri a bassa latenza dell'encoder H.264.");
+            if (errorMessage)
+            {
+                *errorMessage = message;
+            }
+            Q_EMIT encoderError(message);
+            stop();
+            return false;
+        }
     }
 
     int result = avcodec_open2(m_context, codec, nullptr);
@@ -150,7 +167,8 @@ bool WebcamH264Encoder::start(QString* errorMessage)
         return false;
     }
 
-    m_codec = codec;
+    m_frameClock.start();
+    m_lastFrameNs = -1;
     m_nextPts = 0;
     return true;
 }
@@ -174,7 +192,8 @@ void WebcamH264Encoder::stop()
     {
         avcodec_free_context(&m_context);
     }
-    m_codec = nullptr;
+    m_frameClock.invalidate();
+    m_lastFrameNs = -1;
     m_nextPts = 0;
 }
 
@@ -189,6 +208,14 @@ bool WebcamH264Encoder::encodeFrame(const QImage& sourceImage)
     {
         return false;
     }
+
+    // Cap the encoder at 30 fps even when the selected camera mode delivers 60 fps.
+    const qint64 nowNs = m_frameClock.nsecsElapsed();
+    if (m_lastFrameNs >= 0 && nowNs - m_lastFrameNs < 33'333'333)
+    {
+        return true;
+    }
+    m_lastFrameNs = nowNs;
 
     const QImage image = sourceImage.size() == QSize(VideoWidth, VideoHeight)
         ? sourceImage.convertToFormat(QImage::Format_RGBA8888)
@@ -215,8 +242,13 @@ bool WebcamH264Encoder::encodeFrame(const QImage& sourceImage)
         static_cast<int>(image.bytesPerLine()), 0, 0, 0
     };
 
-    sws_scale(m_scaler, sourceData, sourceLinesize, 0, VideoHeight,
-              m_frame->data, m_frame->linesize);
+    const int convertedLines = sws_scale(m_scaler, sourceData, sourceLinesize, 0, VideoHeight,
+                                         m_frame->data, m_frame->linesize);
+    if (convertedLines != VideoHeight)
+    {
+        Q_EMIT encoderError(tr("Conversione del fotogramma H.264 incompleta."));
+        return false;
+    }
     m_frame->pts = m_nextPts++;
 
     result = avcodec_send_frame(m_context, m_frame);
