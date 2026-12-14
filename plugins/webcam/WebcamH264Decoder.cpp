@@ -11,7 +11,7 @@ extern "C" {
 
 namespace
 {
-QString ffmpegErrorString(int error)
+QString ffmpegDecoderErrorString(int error)
 {
     char buffer[AV_ERROR_MAX_STRING_SIZE] = {};
     av_strerror(error, buffer, sizeof(buffer));
@@ -64,7 +64,7 @@ bool WebcamH264Decoder::start(QString* errorMessage)
     if (result < 0)
     {
         const QString message = tr("Impossibile avviare il decoder H.264: %1")
-                                    .arg(ffmpegErrorString(result));
+                                    .arg(ffmpegDecoderErrorString(result));
         if (errorMessage)
         {
             *errorMessage = message;
@@ -136,7 +136,7 @@ bool WebcamH264Decoder::decodeAccessUnit(const QByteArray& accessUnit, bool keyF
     if (result < 0)
     {
         Q_EMIT decoderError(tr("Impossibile allocare il pacchetto H.264: %1")
-                                .arg(ffmpegErrorString(result)));
+                                .arg(ffmpegDecoderErrorString(result)));
         return false;
     }
 
@@ -162,7 +162,7 @@ bool WebcamH264Decoder::decodeAccessUnit(const QByteArray& accessUnit, bool keyF
     if (result < 0)
     {
         Q_EMIT decoderError(tr("Errore durante l'invio del video al decoder H.264: %1")
-                                .arg(ffmpegErrorString(result)));
+                                .arg(ffmpegDecoderErrorString(result)));
         return false;
     }
 
@@ -181,7 +181,7 @@ bool WebcamH264Decoder::drainFrames()
         if (result < 0)
         {
             Q_EMIT decoderError(tr("Errore durante la decodifica H.264: %1")
-                                    .arg(ffmpegErrorString(result)));
+                                    .arg(ffmpegDecoderErrorString(result)));
             return false;
         }
 
