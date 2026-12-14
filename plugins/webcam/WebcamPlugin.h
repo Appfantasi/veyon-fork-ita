@@ -68,7 +68,7 @@ public:
                               const FeatureMessage& message) override;
 
 private:
-    bool sendReceiverStart(const ComputerControlInterfaceList& interfaces, int displayMode);
+    bool sendReceiverStart(const ComputerControlInterfaceList& interfaces, int displayMode, bool audioEnabled);
     void sendReceiverStop(const ComputerControlInterfaceList& interfaces);
     void stopAudioPlayback();
     void playAudioPcm(const QByteArray& pcm);
@@ -84,6 +84,7 @@ private:
     WebcamStreamReceiver m_receiver;
     WebcamH264Decoder m_decoder;
     WebcamStreamSender m_sender;
+    WebcamStreamSender m_audioSender;
     WebcamStreamReceiver m_audioReceiver;
     WebcamOpusDecoder m_audioDecoder;
     QAudioSink* m_audioSink = nullptr;
