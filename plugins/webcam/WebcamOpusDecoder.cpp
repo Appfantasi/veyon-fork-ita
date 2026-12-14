@@ -4,8 +4,8 @@
 
 namespace
 {
-constexpr int SampleRate = 48000;
-constexpr int Channels = 1;
+constexpr int OpusDecoderSampleRate = 48000;
+constexpr int OpusDecoderChannels = 1;
 constexpr int MaximumSamplesPerPacket = 5760; // Opus maximum packet duration: 120 ms
 }
 
@@ -24,7 +24,7 @@ bool WebcamOpusDecoder::start(QString* errorMessage)
     stop();
 
     int error = OPUS_OK;
-    m_decoder = opus_decoder_create(SampleRate, Channels, &error);
+    m_decoder = opus_decoder_create(OpusDecoderSampleRate, OpusDecoderChannels, &error);
     if (!m_decoder || error != OPUS_OK)
     {
         const QString message = tr("Impossibile inizializzare il decodificatore Opus: %1")
@@ -62,7 +62,7 @@ bool WebcamOpusDecoder::decodePacket(const QByteArray& packet)
         return false;
     }
 
-    std::array<opus_int16, MaximumSamplesPerPacket * Channels> decoded{};
+    std::array<opus_int16, MaximumSamplesPerPacket * OpusDecoderChannels> decoded{};
     const int sampleCount = opus_decode(
         m_decoder,
         reinterpret_cast<const unsigned char*>(packet.constData()),
@@ -79,6 +79,6 @@ bool WebcamOpusDecoder::decodePacket(const QByteArray& packet)
     }
 
     const auto* bytes = reinterpret_cast<const char*>(decoded.data());
-    Q_EMIT pcmDecoded(QByteArray(bytes, sampleCount * Channels * int(sizeof(opus_int16))));
+    Q_EMIT pcmDecoded(QByteArray(bytes, sampleCount * OpusDecoderChannels * int(sizeof(opus_int16))));
     return true;
 }
