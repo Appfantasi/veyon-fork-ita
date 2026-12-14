@@ -544,6 +544,15 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
             return true;
         }
 
+        m_receiver.stop();
+        m_decoder.stop();
+        if (m_studentDisplay)
+        {
+            m_studentDisplay->close();
+            delete m_studentDisplay.data();
+            m_studentDisplay = nullptr;
+        }
+
         QString decoderError;
         if (!m_decoder.start(&decoderError))
         {
