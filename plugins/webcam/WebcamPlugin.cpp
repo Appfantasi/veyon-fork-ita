@@ -320,7 +320,9 @@ void WebcamPlugin::sendReceiverStop(const ComputerControlInterfaceList& interfac
         return;
     }
 
-    const FeatureMessage message(m_webcamFeature.uid(), WebcamCommand::StopReceiver);
+    FeatureMessage message(m_webcamFeature.uid(), WebcamCommand::StopReceiver);
+    message.addArgument(WebcamArgument::SessionId,
+                        m_activeSessionId.toString(QUuid::WithoutBraces));
     sendFeatureMessage(message, interfaces);
 }
 
@@ -442,7 +444,13 @@ bool WebcamPlugin::handleFeatureMessage(VeyonWorkerInterface& worker,
 
     if (command == WebcamCommand::StopReceiver)
     {
-        m_receiver.stop();
+        const QUuid requestedSessionId(
+            message.argument(WebcamArgument::SessionId).toString());
+        if (!requestedSessionId.isNull() &&
+            requestedSessionId == m_receiver.sessionId())
+        {
+            m_receiver.stop();
+        }
         return true;
     }
 
