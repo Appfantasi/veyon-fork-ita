@@ -3,8 +3,8 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
     libavcodec
     libavutil
     libswscale
-    opus
 )
+pkg_check_modules(OPUS REQUIRED IMPORTED_TARGET opus)
 
 set(SOURCES
     WebcamPlugin.cpp
