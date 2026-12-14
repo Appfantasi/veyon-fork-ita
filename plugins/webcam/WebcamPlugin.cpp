@@ -444,12 +444,15 @@ bool WebcamPlugin::controlFeature(Feature::Uid featureUid,
 
     if (operation == Operation::Start)
     {
+        // Refresh the recipient list every time the feature is opened. The dialog
+        // can remain alive while the teacher changes the selected student PCs.
+        m_targetInterfaces = computerControlInterfaces;
         if (!m_dialog)
         {
             m_dialog = new WebcamPreviewDialog(
                 &m_sender,
-                [this, computerControlInterfaces](int displayMode) {
-                    return sendReceiverStart(computerControlInterfaces, displayMode);
+                [this](int displayMode) {
+                    return sendReceiverStart(m_targetInterfaces, displayMode);
                 },
                 [this]() {
                     if (!m_activeSessionId.isNull())
