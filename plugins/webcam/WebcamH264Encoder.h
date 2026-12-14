@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QImage>
+#include <QElapsedTimer>
 
 struct AVCodecContext;
 struct AVFrame;
@@ -28,10 +29,11 @@ Q_SIGNALS:
 private:
     bool drainPackets();
 
-    const void* m_codec = nullptr;
     AVCodecContext* m_context = nullptr;
     AVFrame* m_frame = nullptr;
     AVPacket* m_packet = nullptr;
     SwsContext* m_scaler = nullptr;
+    QElapsedTimer m_frameClock;
+    qint64 m_lastFrameNs = -1;
     qint64 m_nextPts = 0;
 };
