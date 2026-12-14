@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FeatureProviderInterface.h"
+#include "WebcamH264Decoder.h"
 #include "WebcamStreamReceiver.h"
 #include "WebcamStreamSender.h"
 
@@ -8,6 +9,7 @@
 
 class QDialog;
 class VeyonWorkerInterface;
+class QWidget;
 
 enum class WebcamCommand
 {
@@ -20,7 +22,8 @@ enum class WebcamArgument
     GroupAddress = 0,
     Port = 1,
     SessionId = 2,
-    AuthenticationKey = 3
+    AuthenticationKey = 3,
+    DisplayMode = 4
 };
 
 class WebcamPlugin final : public QObject,
@@ -61,7 +64,7 @@ public:
                               const FeatureMessage& message) override;
 
 private:
-    bool sendReceiverStart(const ComputerControlInterfaceList& interfaces);
+    bool sendReceiverStart(const ComputerControlInterfaceList& interfaces, int displayMode);
     void sendReceiverStop(const ComputerControlInterfaceList& interfaces);
 
     const Feature m_webcamFeature;
@@ -70,6 +73,8 @@ private:
     ComputerControlInterfaceList m_activeReceiverInterfaces;
     QUuid m_activeSessionId;
     QByteArray m_activeAuthenticationKey;
+    QPointer<QWidget> m_studentDisplay;
     WebcamStreamReceiver m_receiver;
+    WebcamH264Decoder m_decoder;
     WebcamStreamSender m_sender;
 };
