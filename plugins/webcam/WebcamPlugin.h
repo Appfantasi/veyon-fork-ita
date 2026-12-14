@@ -2,12 +2,15 @@
 
 #include "FeatureProviderInterface.h"
 #include "WebcamH264Decoder.h"
+#include "WebcamOpusDecoder.h"
 #include "WebcamStreamReceiver.h"
 #include "WebcamStreamSender.h"
 
 #include <QPointer>
 
+class QAudioSink;
 class QDialog;
+class QIODevice;
 class VeyonWorkerInterface;
 class QWidget;
 
@@ -23,7 +26,8 @@ enum class WebcamArgument
     Port = 1,
     SessionId = 2,
     AuthenticationKey = 3,
-    DisplayMode = 4
+    DisplayMode = 4,
+    AudioEnabled = 5
 };
 
 class WebcamPlugin final : public QObject,
@@ -66,6 +70,8 @@ public:
 private:
     bool sendReceiverStart(const ComputerControlInterfaceList& interfaces, int displayMode);
     void sendReceiverStop(const ComputerControlInterfaceList& interfaces);
+    void stopAudioPlayback();
+    void playAudioPcm(const QByteArray& pcm);
 
     const Feature m_webcamFeature;
     const FeatureList m_features;
@@ -78,4 +84,9 @@ private:
     WebcamStreamReceiver m_receiver;
     WebcamH264Decoder m_decoder;
     WebcamStreamSender m_sender;
+    WebcamStreamReceiver m_audioReceiver;
+    WebcamOpusDecoder m_audioDecoder;
+    QAudioSink* m_audioSink = nullptr;
+    QIODevice* m_audioOutputDevice = nullptr;
+    int m_audioOutputChannels = 1;
 };
