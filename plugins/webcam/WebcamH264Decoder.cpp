@@ -132,7 +132,7 @@ bool WebcamH264Decoder::decodeAccessUnit(const QByteArray& accessUnit, bool keyF
     }
 
     av_packet_unref(m_packet);
-    int result = av_new_packet(m_packet, accessUnit.size());
+    int result = av_new_packet(m_packet, static_cast<int>(accessUnit.size()));
     if (result < 0)
     {
         Q_EMIT decoderError(tr("Impossibile allocare il pacchetto H.264: %1")
